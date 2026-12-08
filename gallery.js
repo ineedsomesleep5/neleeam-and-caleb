@@ -615,13 +615,15 @@ function setup() {
       const d = new V3().subVectors(b, a), len = d.length();
       wood.push([mk(a, new Qt().setFromUnitVectors(UP, d.normalize()), new V3(r, len, r))]);
     };
-    const leafTints = ['#ffffff', '#e8f0d8', '#d4e0c0', '#fff2cc', '#c8d6b4'];
+    const leafTints = HQ ? ['#ffffff', '#e8f0d8', '#d4e0c0', '#fff2cc', '#c8d6b4', '#b9c8a0', '#a8ba8e', '#f2e6b8'] : ['#ffffff', '#e8f0d8', '#d4e0c0', '#fff2cc', '#c8d6b4'];
     const cluster = (c, n, rx, ry, rz, list, sMin, sMax, yMin = 0) => {
       for (let k = 0; k < n; k++) {
         const u = rnd() * 2 - 1, th = rnd() * Math.PI * 2, rr = Math.cbrt(rnd()), s2 = Math.sqrt(1 - u * u);
         const p = new V3(c.x + rx * rr * s2 * Math.cos(th), Math.max(yMin, c.y + ry * rr * u), c.z + rz * rr * s2 * Math.sin(th));
         const s = sMin + rnd() * (sMax - sMin);
-        list.push([mk(p, qE(rnd() * 6.3, rnd() * 6.3, rnd() * 6.3), new V3(s, s, s)), col(leafTints[Math.floor(rnd() * leafTints.length)], .1)]);
+        const lc = col(leafTints[Math.floor(rnd() * leafTints.length)], .1);
+        if (HQ) lc.multiplyScalar(.6 + .26 * rr + .16 * (u * .5 + .5)); // leaves deep inside a cluster, and on its underside, sit in their own shade
+        list.push([mk(p, qE(rnd() * 6.3, rnd() * 6.3, rnd() * 6.3), new V3(s, s, s)), lc]);
       }
     };
     const qb = (a, c, b, t) => new V3().copy(a).multiplyScalar((1 - t) * (1 - t)).addScaledVector(c, 2 * (1 - t) * t).addScaledVector(b, t * t);
@@ -683,9 +685,18 @@ function setup() {
       const x = (rnd() - .5) * 22, z = zBack - 4.5 - rnd() * (zBack - 2 - zFar);
       tree(new V3(x, 0, z), 6.2 + rnd() * 3, new V3((rnd() - .5), 0, (rnd() - .5)), .28 + rnd() * .16, wood3);
     }
-    const barkM = lam({ map: tex(barkC, [1, 1]), color: HQ ? '#c8baa6' : '#b7a896' }, HQ && { roughness: .95, normalMap: nrm(barkC, [1, 1], 6), normalScale: NS(1.2) });
+    const barkM = lam({ map: tex(barkC, [1, 1]), color: HQ ? '#bdb5a8' : '#b7a896' }, HQ && { roughness: .95, normalMap: nrm(barkC, [1, 1], 6), normalScale: NS(1.2) });
     inst(woodG, barkM, wood);
-    inst(trunkG, lam({ map: tex(barkC, [2, 3]), color: HQ ? '#bcae9a' : '#a99a88' }, HQ && { roughness: .95, normalMap: nrm(barkC, [2, 3], 6), normalScale: NS(1.2) }), bole);
+    inst(trunkG, lam({ map: tex(barkC, [2, 3]), color: HQ ? '#b3ab9e' : '#a99a88' }, HQ && { roughness: .95, normalMap: nrm(barkC, [2, 3], 6), normalScale: NS(1.2) }), bole);
+    if (HQ) { // the ground darkens where each trunk meets it, the way it does under a real tree
+      const [c, x] = cv(128, 128), g = x.createRadialGradient(64, 64, 6, 64, 64, 64);
+      g.addColorStop(0, 'rgba(255,255,255,.85)'); g.addColorStop(.45, 'rgba(255,255,255,.4)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+      const aoG = new THREE.PlaneGeometry(1, 1); aoG.rotateX(-Math.PI / 2);
+      const aoM = lift(new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), color: '#2a2410', transparent: true, depthWrite: false, opacity: .55 }), -2);
+      const ao = inst(aoG, aoM, trunks.map((t) => [mk(new V3(t.x, .025, t.z), new Qt(), new V3(t.r * 2.2, 1, t.r * 2.2))]));
+      ao.castShadow = ao.receiveShadow = false; ao.userData.noCast = true;
+    }
     const cardG = new THREE.PlaneGeometry(1, 1);
     const leafM = (amp, rigid, freq) => sway(lam({ map: leafMap, alphaTest: .5, side: THREE.DoubleSide, emissive: '#1c2612' }, HQ && { roughness: .62, emissive: '#2a3312' }), amp, rigid, freq);
     // only some of the leaves block the sun, so the shade is dappled with light
