@@ -147,7 +147,12 @@ function setup() {
     visible = es.some((e) => e.isIntersecting);
     cancelAnimationFrame(raf);
     if (visible) { last = 0; raf = requestAnimationFrame(frame); }
+    // leaving the garden (say, jumping back to the top): settle the overlays where the page now is,
+    // so the invitation above is not left faded and enlarged from the last frame
+    else { sm = progress(); overlays(sm); }
   }).observe(sec);
+  // and keep them settled while it is off screen, however far or fast the page jumps
+  addEventListener('scroll', () => { if (visible) return; const p = progress(); if (p !== sm) { sm = p; overlays(sm); } }, { passive: true });
 
   function frame(now) {
     if (!visible) return;
