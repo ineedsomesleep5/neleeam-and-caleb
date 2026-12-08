@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neleeam &amp; Caleb · 03.12.2027</title>
+<meta name="claude:search" content="A bilingual wedding invitation website: an envelope that opens on scroll, the day and place, attire colours and a registry. It has a walk-through 3D gallery of engagement photos, where you walk up to each framed photo and step inside it as it dissolves into stardust, with a simple photo grid as the alternative view. Like a wedding website with a virtual museum.">
+<meta name="description" content="The wedding of Neleeam and Caleb Feliciano, Friday, March 12, 2027. Invitation, details and registry.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><ellipse cx='16' cy='16' rx='12' ry='15' fill='%23efe6d4'/><text x='16' y='20' font-size='10' text-anchor='middle' fill='%237f7a45' font-family='Georgia'>N%26C</text></svg>">
+<link rel="stylesheet" href="scrollcraft.css">
+<style>
+  /* VOICE: tender, formal, a little playful. Their own Canva save-the-date, continued.
+     IDEA: the envelope they already sent, now opened. Olive felt paper, lace, a cream wax seal.
+     PICTURE: a three.js envelope that breaks its seal and hands the guest the invitation.
+     COLOUR + TYPE: ivory ground, olive paper, wine accent (their heart + anthuriums); Pinyon Script with Cormorant small caps.
+     LAYOUT: envelope act, then the day, frames, tones of the day, and the gifts on olive. */
+  @font-face { font-family: "Pinyon Script"; src: url(fonts/pinyon.woff2) format("woff2"); font-display: swap; }
+  @font-face { font-family: "Cormorant Garamond"; src: url(fonts/cg-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Cormorant Garamond"; src: url(fonts/cg-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+  @font-face { font-family: "Cormorant Garamond"; src: url(fonts/cg-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+  @font-face { font-family: "Cormorant Garamond"; src: url(fonts/cg-500-italic.woff2) format("woff2"); font-weight: 500; font-style: italic; font-display: swap; }
+
+  :root {
+    --sc-canvas:     #fffaf4;
+    --sc-surface:    #f4ebdd;
+    --sc-ink:        #322f14;
+    --sc-ink-soft:   #5f5b3c;
+    --sc-accent:     #6e1a26;
+    --sc-accent-ink: #fffaf4;
+    --sc-font-display: "Cormorant Garamond", Georgia, serif;
+    --sc-font-text:    "Cormorant Garamond", Georgia, serif;
+    --olive: #7f7a45; --olive-deep: #5d5a30; --sand: #e9d7c2; --cream: #efe6d4; --wine: #6e1a26;
+    --script: "Pinyon Script", "Snell Roundhand", cursive;
+  }
+  body { font-size: 1.18rem; line-height: 1.6; color: var(--sc-ink); background: var(--sc-canvas); }
+  body[data-lang="en"] [lang="es"], body[data-lang="es"] [lang="en"]:not(html) { display: none !important; }
+  .caps { font-variant: small-caps; letter-spacing: .12em; text-transform: lowercase; font-weight: 500; }
+  .script { font-family: var(--script); font-weight: 400; letter-spacing: 0; line-height: 1.1; }
+
+  /* bar, like their Canva nav */
+  .bar { position: fixed; inset: 0 0 auto; z-index: 60; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+         padding: .7rem var(--sc-gutter); background: color-mix(in srgb, #fffaf4 88%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+         border-bottom: 1px solid rgba(50,47,20,.08); }
+  .mono { font: 500 1.25rem/1 var(--sc-font-display); color: var(--sc-ink); text-decoration: none; letter-spacing: .06em; }
+  .mono i { font-family: var(--script); font-style: normal; color: var(--olive); padding: 0 .1em; }
+  .nav { display: flex; gap: clamp(.8rem, 2.4vw, 2rem); align-items: center; }
+  .nav a { color: var(--sc-ink-soft); text-decoration: none; font-size: 1.05rem; }
+  .nav a:hover { color: var(--sc-ink); }
+  .ctl { display: flex; gap: .4rem; }
+  .ctl__b { all: unset; box-sizing: border-box; cursor: pointer; display: grid; place-items: center; width: 2.15rem; height: 2.15rem; border-radius: 50%;
+            border: 1px solid rgba(50,47,20,.25); color: var(--sc-ink-soft); transition: background .2s, color .2s; -webkit-tap-highlight-color: transparent; }
+  .ctl__b[hidden] { display: none !important; }
+  .ctl__b svg { width: 1.05rem; height: 1.05rem; fill: currentColor; }
+  .ctl__b:hover { color: var(--sc-ink); background: rgba(93,90,48,.08); }
+  .ctl__b .i-play, .ctl__b .t-play, .ctl__b.is-held .i-pause, .ctl__b.is-held .t-pause { display: none; }
+  .ctl__b.is-held .i-play { display: block; } .ctl__b.is-held .t-play { display: inline; }
+  .ctl__b.is-held { background: var(--olive); color: #fffaf4; border-color: var(--olive); }
+  .vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 420px) { .nav { gap: .7rem; } .ctl__b { width: 2rem; height: 2rem; } .lang button { padding: .5rem .6rem; } }
+  .lang { display: flex; border: 1px solid rgba(50,47,20,.25); border-radius: 999px; overflow: hidden; }
+  .lang button { all: unset; cursor: pointer; font: 600 .78rem/1 var(--sc-font-text); letter-spacing: .1em; padding: .55rem .75rem; color: var(--sc-ink-soft); min-height: 1rem; }
+  .lang button[aria-pressed="true"] { background: var(--olive); color: #fffaf4; }
+  :focus-visible { outline: 2px solid var(--wine); outline-offset: 3px; }
+
+  /* 1 · envelope act */
+  #envelope-act .sc-stage { background: radial-gradient(120% 80% at 50% 45%, #fffdf9 0%, #fbf3e7 55%, #f1e4d2 100%); }
+  #envelope-gl { position: absolute; inset: 0; }
+  #envelope-gl canvas { width: 100%; height: 100%; display: block; }
+  .hero-copy { position: absolute; left: 0; right: 0; top: clamp(4.8rem, 12vh, 8rem); text-align: center; z-index: 3; pointer-events: none; }
+  .hero-copy .caps { font-size: clamp(1rem, .9rem + .5vw, 1.35rem); color: var(--sc-ink-soft); margin: 0; }
+  .hero-copy h1 { font-family: var(--script); font-weight: 400; font-size: clamp(3.4rem, 2rem + 5vw, 6.4rem); line-height: 1.1; margin: .1em 0 0; color: var(--sc-ink); }
+  .hero-foot { position: absolute; left: 0; right: 0; bottom: clamp(1.4rem, 6vh, 3.5rem); text-align: center; z-index: 3; pointer-events: none; }
+  .hero-foot p { margin: 0; color: var(--sc-ink-soft); font-size: 1.25rem; }
+  .fallback { position: absolute; inset: 0; display: none; place-items: center; }
+  .gl-failed .fallback { display: grid; }
+  .fallback img { width: min(560px, 82vw); }
+
+  /* 2 · the day */
+  .day { padding-block: clamp(3rem, 8vh, 6rem) clamp(4rem, 10vh, 8rem); background: var(--sc-canvas); }
+  .day .sc-wrap { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; }
+  .oval { position: relative; aspect-ratio: 4/5; width: min(100%, 420px); justify-self: center; }
+  .oval::before { content: ""; position: absolute; inset: -14px; border-radius: 50%; border: 1px solid rgba(127,122,69,.6); }
+  .oval::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 5px double rgba(127,122,69,.5); }
+  .oval img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; border-radius: 50%; display: block; }
+  .day .lede { color: var(--sc-ink-soft); margin: 0; font-size: 1.3rem; }
+  .day h2 { font-family: var(--script); font-weight: 400; font-size: clamp(3rem, 2rem + 3.6vw, 5.2rem); line-height: 1.05; margin: .1em 0 .2em; }
+  .when { font-size: clamp(1.3rem, 1.1rem + .6vw, 1.7rem); margin: 0 0 1.6rem; }
+  .when b { font-weight: 600; color: var(--wine); }
+  .btn { display: inline-flex; align-items: center; gap: .5em; min-height: 44px; padding: .75rem 1.4rem; border-radius: 999px; text-decoration: none;
+         background: var(--olive); color: #fffaf4; font: 600 1.05rem/1 var(--sc-font-text); letter-spacing: .08em; font-variant: small-caps; }
+  .btn--ghost { background: transparent; color: var(--sc-ink); border: 1px solid rgba(50,47,20,.35); }
+  .row { display: flex; flex-wrap: wrap; gap: .8rem; }
+  /* a little note to guests who already RSVP'd */
+  .guest-note { grid-column: 1 / -1; justify-self: center; width: min(100%, 46rem); margin-top: clamp(1rem, 4vh, 2.5rem);
+          padding: clamp(1.6rem, 4vw, 2.6rem) clamp(1.4rem, 5vw, 3rem); background: var(--sc-surface); border: 1px solid rgba(127,122,69,.35);
+          border-radius: 18px; outline: 1px solid rgba(127,122,69,.25); outline-offset: -9px; text-align: center; color: var(--sc-ink); }
+  .guest-note h3 { font-family: var(--script); font-weight: 400; font-size: clamp(2.3rem, 1.8rem + 2vw, 3.2rem); line-height: 1.1; margin: 0 0 .4em; color: var(--sc-ink); }
+  .guest-note > p { margin: 0 auto 1.4rem; max-width: 36rem; }
+  .guest-note ul { list-style: none; margin: 0; padding: 1.2rem 0 0; border-top: 1px solid rgba(127,122,69,.3); display: grid; gap: .55rem; text-align: left; max-width: 34rem; margin-inline: auto; }
+  .guest-note li b { color: var(--wine); font-weight: 600; }
+  .guest-note a { color: inherit; text-decoration-color: rgba(110,26,38,.45); text-underline-offset: .18em; }
+
+  /* 3 · frames */
+  .frames .sc-stage { background: var(--sc-surface); }
+  .rail { display: flex; align-items: center; gap: clamp(1.2rem, 3vw, 2.6rem); height: 100%; padding-inline: var(--sc-gutter); width: max-content; }
+  .rail__lead { width: min(26rem, 76vw); flex: none; }
+  .rail__lead h2 { font-family: var(--script); font-weight: 400; font-size: clamp(3rem, 2rem + 3vw, 4.6rem); line-height: 1.05; margin: 0 0 .3em; }
+  .rail__lead p { color: var(--sc-ink-soft); margin: 0; }
+  .frame { flex: none; margin: 0; background: #fffaf4; padding: 12px 12px 44px; box-shadow: 0 18px 40px -22px rgba(50,47,20,.45); }
+  .frame img { display: block; height: min(58vh, 540px); width: auto; aspect-ratio: 5/7; object-fit: cover; }
+  .frame figcaption { font-family: var(--script); font-size: 1.6rem; text-align: center; margin-top: .4rem; color: var(--sc-ink-soft); }
+  .frame:nth-child(odd) { rotate: -1.6deg; } .frame:nth-child(even) { rotate: 1.4deg; translate: 0 3vh; }
+
+  /* 4 · tones of the day */
+  .tones { padding-block: clamp(4rem, 10vh, 8rem); background: var(--sc-canvas); }
+  .tones .sc-wrap { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(2rem, 6vw, 5rem); align-items: center; }
+  .tones h2 { font-weight: 500; font-size: clamp(2.2rem, 1.6rem + 2vw, 3.4rem); line-height: 1.05; margin: 0 0 .6rem; }
+  .tones p { margin: 0 0 1rem; max-width: 56ch; }
+  .swatches { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .6rem; }
+  .sw { aspect-ratio: 3/5; border-radius: 999px 999px 10px 10px; box-shadow: inset 0 -30px 40px -20px rgba(0,0,0,.25), 0 14px 26px -18px rgba(50,47,20,.6); position: relative; }
+  .sw span { position: absolute; bottom: -1.9rem; left: 50%; translate: -50% 0; font-size: .95rem; color: var(--sc-ink-soft); white-space: nowrap; }
+  .note { margin-top: 2.6rem !important; color: var(--wine); }
+
+  /* 5 · gifts, on their olive */
+  #gifts .sc-stage { background: #66632f; color: #fffaf4; }
+  .gifts { display: grid; grid-template-rows: auto 1fr auto; height: 100%; padding: clamp(4.6rem, 11vh, 6.5rem) var(--sc-gutter) 1.2rem; text-align: center; }
+  .gifts h2 { font-family: var(--script); font-weight: 400; font-size: clamp(3.2rem, 2.2rem + 3.4vw, 5.4rem); line-height: 1; margin: 0; }
+  .gifts .lede { margin: .5rem auto 0; max-width: 46ch; color: #fffaf4; font-size: 1.25rem; }
+  .medals { display: flex; justify-content: center; align-items: center; align-content: center; gap: clamp(1rem, 4vw, 3.5rem); flex-wrap: wrap; }
+  .medal { text-decoration: none; color: inherit; display: grid; justify-items: center; gap: .3rem; }
+  .medal__oval { position: relative; width: clamp(200px, 23vw, 310px); aspect-ratio: 5/4; display: grid; place-items: center; }
+  .medal__oval svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .medal__oval b { position: relative; font-family: var(--script); font-weight: 400; font-size: clamp(2.4rem, 1.7rem + 1.8vw, 3.6rem); color: #fffaf4; text-shadow: 0 1px 2px rgba(0,0,0,.3); }
+  .medal small { font-size: 1.3rem; color: #fffaf4; letter-spacing: .12em; font-variant: small-caps; text-transform: lowercase; color: #f4ecd9; }
+  .medal:hover .medal__oval, .medal:focus-visible .medal__oval { transform: translateY(-3px); }
+  .medal__oval { transition: transform .3s cubic-bezier(.2,.7,.2,1); }
+  .close-foot { display: grid; gap: .3rem; font-size: 1.15rem; color: #fffaf4; }
+  .close-foot .script { font-size: 2.2rem; color: #fffaf4; }
+  .close-foot a { color: #fffaf4; }
+
+  @media (max-width: 760px) {
+    .nav a.hide-sm { display: none; }
+    .day .sc-wrap, .tones .sc-wrap { grid-template-columns: minmax(0, 1fr); }
+    .oval { width: min(78vw, 340px); }
+    .frame img { height: 48vh; }
+    .medal__oval { width: 40vw; }
+    .medal__oval b { font-size: 2rem; }
+    .medal small { font-size: 1.05rem; }
+    .medals { gap: .6rem 1.2rem; }
+    .gifts { padding-top: 4.4rem; }
+    .gifts .lede { font-size: 1.1rem; }
+  }
+</style>
+<style>
+  /* 3b · our gallery: scroll walks you through a small hall, ending at the tones of the day */
+  .walk__stage { background: var(--sc-canvas); color: var(--sc-ink); isolation: isolate; }
+  /* the garden starts two screens early, over the invitation's last screen, so it can open through it */
+  .walk:not(.walk--flat) { margin-top: -200vh; position: relative; z-index: 2; }
+  .walk.is-closed .walk__stage { visibility: hidden; }
+  .walk:not(.walk--flat):not(.is-open) .walk__stage {
+    -webkit-mask-image: radial-gradient(ellipse calc(var(--open, 0) * 130%) calc(var(--open, 0) * 175%) at 50% 62%, #000 55%, rgba(0,0,0,.6) 70%, transparent 100%);
+    mask-image: radial-gradient(ellipse calc(var(--open, 0) * 130%) calc(var(--open, 0) * 175%) at 50% 62%, #000 55%, rgba(0,0,0,.6) 70%, transparent 100%); }
+  .walk__gl { opacity: calc(1 - var(--gone, 0)); }
+  .walk__anchor--start { top: 100vh; }
+  .walk__gl, .walk__gl canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
+  .walk__anchor { position: absolute; left: 0; width: 1px; height: 1px; top: calc(100% - 100vh); top: calc(100% - 100svh); pointer-events: none; }
+
+  /* a CSS drawing of the hall, shown until the real one is ready */
+  .walk__poster { position: absolute; inset: 0; container-type: size; background: #e5d7bf; transition: opacity .7s ease; z-index: 0; opacity: calc(1 - var(--gone, 0)); }
+  .walk.is-live .walk__poster { opacity: 0; pointer-events: none; }
+  .walk__gl { z-index: 1; }
+  .room { position: absolute; inset: 0; perspective: 62cqw; perspective-origin: 50% 50%; transform-style: preserve-3d; --d: 150cqw; }
+  .room > div { position: absolute; transform-style: preserve-3d; backface-visibility: hidden; }
+  .w-l, .w-r { top: 0; height: 100%; width: var(--d);
+    background: linear-gradient(to top, #5d5a30 0 21%, #f6eee0 21% 22%, transparent 22%), linear-gradient(to right, #eee2cc, #b8a988 85%); }
+  .w-l { left: 0; transform-origin: 0 50%; transform: rotateY(90deg); }
+  .w-r { right: 0; transform-origin: 100% 50%; transform: rotateY(-90deg);
+    background: linear-gradient(to top, #5d5a30 0 21%, #f6eee0 21% 22%, transparent 22%), linear-gradient(to left, #eee2cc, #b8a988 85%); }
+  .w-f { left: 0; bottom: 0; width: 100%; height: var(--d); transform-origin: 50% 100%; transform: rotateX(90deg);
+    background: linear-gradient(to top, rgba(0,0,0,0), rgba(40,25,10,.45)), repeating-linear-gradient(90deg, #8e6a45 0 6%, #7a5838 6% 6.4%, #9a7550 6.4% 12.4%, #7a5838 12.4% 12.8%); }
+  .w-c { left: 0; top: 0; width: 100%; height: var(--d); transform-origin: 50% 0; transform: rotateX(-90deg);
+    background: linear-gradient(90deg, transparent 46%, #fff9ee 46% 54%, transparent 54%), linear-gradient(to bottom, #f3ead9, #c9bb9c); }
+  .w-e { inset: 0; transform: translateZ(calc(var(--d) * -1)); background: linear-gradient(to top, #5d5a30 0 21%, #f6eee0 21% 22%, #b3a482 22%); display: grid; place-items: center; }
+  .w-e .plq { width: 64%; height: 46%; transform: translateY(-12%); background: #fbf6ec; outline: 8px solid #4a4724; box-shadow: 0 0 50px 18px rgba(255,244,218,.5); }
+  .thumb { position: absolute; top: 24%; height: 44%; aspect-ratio: 5 / 7; background: #fbf6ec; padding: 2.5%; outline: 6px solid #4a4724; outline-offset: -1px; box-shadow: 0 0 40px 14px rgba(255,244,218,.5); }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .walk__poster::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(ellipse 60% 55% at 50% 50%, rgba(255,248,232,0) 40%, rgba(50,40,20,.14) 75%, rgba(30,24,10,.45) 100%); }
+  @media (max-aspect-ratio: 3/4) { .room { --d: 210cqw; perspective: 80cqw; } .thumb { top: 30%; height: 34%; } }
+
+
+  /* the words at the door */
+  .walk__intro { position: absolute; z-index: 3; left: 0; right: 0; bottom: 0; padding: 5rem var(--sc-gutter) max(1.6rem, 6vh); pointer-events: none;
+    background: linear-gradient(to top, rgba(229,215,191,.92) 0, rgba(229,215,191,.75) 45%, rgba(229,215,191,0) 100%);
+    opacity: var(--intro, 1); translate: 0 calc((1 - var(--intro, 1)) * 14px); }
+  .walk__intro .caps { margin: 0; color: var(--sc-ink-soft); }
+  .walk__intro h2 { font-family: var(--script); font-weight: 400; font-size: clamp(3rem, 2rem + 3vw, 4.6rem); line-height: 1.05; margin: .05em 0 .15em; }
+  .walk__go { margin: 0; max-width: 40ch; color: var(--sc-ink-soft); }
+
+  /* the caption of the photo you are standing at */
+  .walk__photo { position: absolute; z-index: 3; left: 50%; bottom: max(1.2rem, env(safe-area-inset-bottom)); translate: -50% 10px; display: flex; align-items: center; gap: .9rem;
+    padding: .45rem 1.5rem; border-radius: 999px; background: rgba(255,250,244,.88); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 1px solid rgba(50,47,20,.14);
+    box-shadow: 0 14px 30px -18px rgba(50,47,20,.6); opacity: 0; pointer-events: none; transition: opacity .35s ease, translate .35s ease; white-space: nowrap; }
+  .walk__photo.is-on { opacity: 1; translate: -50% 0; }
+  .walk__label { display: grid; line-height: 1.05; text-align: center; min-width: 5.5rem; }
+  .walk__cap { font-family: var(--script); font-size: 1.7rem; }
+  .walk__num { font-variant: small-caps; letter-spacing: .1em; font-size: .9rem; color: var(--sc-ink-soft); }
+
+  /* the end of the walk: the tones and our note side by side, on cards over the garden.
+     As the garden fades away the cards melt into the page and stay put. */
+  .walk__end { display: grid; gap: clamp(1rem, 2.4vw, 2rem); }
+  .walk__end .tones { padding: 0; background: none; }
+  .walk__end .tones .sc-wrap { display: block; padding: 0; max-width: none; }
+  .walk__end .swatches { margin: 1.6rem 0 2.2rem; }
+  .walk__end .guest-note { margin: 0; width: auto; grid-column: auto; justify-self: stretch; }
+  .walk__tones .note { margin-top: 1rem !important; }
+  .walk:not(.walk--flat) .walk__end { position: absolute; z-index: 4; left: 50%; top: calc(50% + 29px); width: min(calc(100% - 2rem), 72rem);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; font-size: clamp(.95rem, .85rem + .3vw, 1.08rem);
+    translate: -50% -50%; scale: var(--fit, 1); opacity: var(--end, 0); pointer-events: none; }
+  .walk.is-end .walk__end { pointer-events: auto; }
+  .walk:not(.walk--flat) .walk__end > * { padding: clamp(1.1rem, 2.6vw, 2.2rem); border-radius: 18px; text-align: left;
+    background: rgba(255,250,244,calc(.93 * (1 - var(--gone, 0)))); border: 1px solid rgba(50,47,20,calc(.12 * (1 - var(--gone, 0))));
+    box-shadow: 0 30px 60px -30px rgba(40,35,15,calc(.55 * (1 - var(--gone, 0))));
+    outline: 1px solid rgba(127,122,69,calc(.25 * (1 - var(--gone, 0)))); outline-offset: -9px; }
+  .walk:not(.walk--flat) .walk__end h2 { font-size: clamp(2rem, 1.5rem + 1.6vw, 2.9rem); }
+  .walk:not(.walk--flat) .walk__end h3 { font-size: clamp(2rem, 1.6rem + 1.4vw, 2.8rem); text-align: center; }
+  .walk:not(.walk--flat) .walk__end .guest-note > p { text-align: center; }
+  @media (max-width: 760px) {
+    .walk:not(.walk--flat) .walk__end { grid-template-columns: minmax(0, 1fr); font-size: .9rem; gap: .7rem; line-height: 1.4; }
+    .walk:not(.walk--flat) .walk__end > * { padding: 1rem 1.1rem; }
+    .walk:not(.walk--flat) .walk__end h2 { font-size: 1.9rem; margin-bottom: .3rem; }
+    .walk:not(.walk--flat) .walk__end h3 { font-size: 1.9rem; margin-bottom: .2rem; }
+    .walk:not(.walk--flat) .walk__end .tones p { font-size: .9rem; margin-bottom: .45rem; }
+    .walk:not(.walk--flat) .walk__end .guest-note > p { margin-bottom: .7rem; }
+    .walk:not(.walk--flat) .walk__end .guest-note ul { padding-top: .7rem; gap: .35rem; }
+    .walk:not(.walk--flat) .walk__end .swatches { margin: .8rem 0 1.5rem; gap: .45rem; }
+    .walk:not(.walk--flat) .walk__end .sw { aspect-ratio: 1 / 1; }
+    .walk:not(.walk--flat) .walk__end .sw span { font-size: .8rem; bottom: -1.45rem; }
+  }
+  .walk--flat .walk__end { max-width: var(--sc-maxw); margin: clamp(3rem, 8vh, 5rem) auto 0; padding: 0 var(--sc-gutter) clamp(4rem, 10vh, 8rem); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  @media (max-width: 760px) { .walk--flat .walk__end { grid-template-columns: minmax(0, 1fr); } }
+
+  /* flat: the photos in a grid, then the tones, with no walking */
+  .walk .gal__grid { display: none; }
+  .walk--flat .walk__stage { background: var(--sc-canvas); padding-block: clamp(4rem, 10vh, 8rem) 0; }
+  .walk--flat .walk__poster, .walk--flat .walk__gl, .walk--flat .walk__photo, .walk--flat .walk__go { display: none; }
+  .walk--flat .walk__intro { position: static; background: none; opacity: 1; translate: none; padding: 0; max-width: var(--sc-maxw); margin: 0 auto 2rem; padding-inline: var(--sc-gutter); }
+  .walk--flat .gal__grid { display: grid; max-width: var(--sc-maxw); margin: 0 auto; padding-inline: var(--sc-gutter); }
+
+  .gal__grid { list-style: none; margin: 0; padding: 0; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.9rem, 2.4vw, 2rem); }
+  .gal__item { all: unset; box-sizing: border-box; cursor: pointer; display: block; width: 100%; background: #fffaf4; padding: 10px 10px 0; box-shadow: 0 18px 40px -24px rgba(50,47,20,.55); transition: transform .3s cubic-bezier(.2,.7,.2,1); }
+  .gal__item:hover { transform: translateY(-3px); }
+  .gal__item:focus-visible { outline: 2px solid var(--wine); outline-offset: 3px; }
+  .gal__item img { display: block; width: 100%; aspect-ratio: 5 / 7; object-fit: cover; }
+  .gal__cap { display: block; font-family: var(--script); font-size: 1.55rem; text-align: center; padding: .25rem 0 .45rem; color: var(--sc-ink-soft); }
+
+  .lb { border: 0; padding: 0; background: transparent; max-width: 100vw; max-height: 100dvh; width: 100vw; height: 100dvh; color: #fffaf4; }
+  .lb::backdrop { background: rgba(28,26,12,.9); }
+  .lb[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); inset: 0; margin: 0; box-sizing: border-box; overflow: hidden; }
+  .lb__top, .lb__foot { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .8rem 1rem; }
+  .lb figure { margin: 0; display: grid; place-items: center; min-height: 0; height: 100%; padding: 0 1rem; overflow: hidden; }
+  .lb img { max-width: 100%; max-height: calc(100dvh - 8.5rem); width: auto; height: auto; object-fit: contain; background: #fffaf4; padding: 8px; }
+  .lb__cap { font-family: var(--script); font-size: 2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .lb__n { font-variant: small-caps; letter-spacing: .1em; }
+
+  .ibtn { all: unset; box-sizing: border-box; cursor: pointer; min-width: 44px; height: 44px; padding: 0 .9rem; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; gap: .4em;
+          font: 600 1rem/1 var(--sc-font-text); letter-spacing: .06em; background: rgba(255,250,244,.9); color: var(--sc-ink); border: 1px solid rgba(50,47,20,.18); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); white-space: nowrap; }
+  .ibtn:focus-visible { outline: 2px solid var(--wine); outline-offset: 2px; }
+  .ibtn--solid { background: var(--wine); color: #fffaf4; border-color: transparent; }
+
+  @media (max-width: 760px) {
+    .gal__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .gal__cap { font-size: 1.3rem; }
+    .lb__cap { font-size: 1.5rem; } .lb__foot { gap: .4rem; padding: .6rem .7rem; }
+    .walk__cap { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body data-lang="en">
+
+<span data-sc-progress></span>
+
+<header class="bar">
+  <a class="mono" href="#top" aria-label="Neleeam and Caleb, back to top">N<i>&amp;</i>C</a>
+  <nav class="nav" aria-label="Sections">
+    <a class="hide-sm" href="#walk-start"><span lang="en">Gallery</span><span lang="es">Galería</span></a>
+    <a class="hide-sm" href="#tones"><span lang="en">Attire</span><span lang="es">Vestimenta</span></a>
+    <a class="hide-sm" href="#day"><span lang="en">The day</span><span lang="es">El día</span></a>
+    <a href="#gifts"><span lang="en">Registry</span><span lang="es">Regalos</span></a>
+    <div class="ctl">
+      <button type="button" class="ctl__b" data-walk-toggle hidden>
+        <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="6" width="3.2" height="12" rx="1"/><rect x="13.8" y="6" width="3.2" height="12" rx="1"/></svg>
+        <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 6.3v11.4a.8.8 0 0 0 1.2.7l8.9-5.7a.8.8 0 0 0 0-1.4L9.8 5.6a.8.8 0 0 0-1.2.7z"/></svg>
+        <span class="vh t-pause"><span lang="en">Pause</span><span lang="es">Pausar</span></span>
+        <span class="vh t-play"><span lang="en">Play</span><span lang="es">Reproducir</span></span>
+      </button>
+      <button type="button" class="ctl__b" data-walk-top>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 18.5V6.5M6.8 11.7 12 6.5l5.2 5.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="vh"><span lang="en">Back to top</span><span lang="es">Volver arriba</span></span>
+      </button>
+    </div>
+    <div class="lang" role="group" aria-label="Language / Idioma">
+      <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-set-lang="es" aria-pressed="false">ES</button>
+    </div>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- 1 · Signature: the envelope opens (three.js) -->
+  <section id="envelope-act" data-sc-act="pin" data-sc-span="5.2" data-sc-drift="#fffaf4">
+    <div data-sc-stage>
+      <div id="envelope-gl" aria-hidden="true"></div>
+      <div class="fallback"><img src="assets/ring-detail.webp" alt=""></div>
+      <div class="hero-copy" data-sc-cue="0 0.122 0">
+        <p class="caps"><span lang="en">The beginning of forever</span><span lang="es">El comienzo de para siempre</span></p>
+        <h1>Neleeam &amp; Caleb</h1>
+      </div>
+      <div class="hero-foot" data-sc-cue="0 0.076 0">
+        <p class="caps"><span lang="en">Friday · 03.12.2027</span><span lang="es">Viernes · 12.03.2027</span></p>
+      </div>
+      <p class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">
+        <span lang="en">Together with their families, Neleeam and Caleb request the honour of your presence at their wedding, Friday, March 12, 2027, at three o’clock in the afternoon, 2011 Prairie Chapel Road. Black tie.</span>
+        <span lang="es">Junto a sus familias, Neleeam y Caleb tienen el honor de invitarle a su boda el viernes 12 de marzo de 2027, a las tres de la tarde, en 2011 Prairie Chapel Road. Etiqueta.</span>
+      </p>
+    </div>
+  </section>
+
+  <!-- 2 · Our gallery: right after the invitation opens you are in a garden.
+       The page walks you past each photo by itself (autoplay.js); scrolling
+       takes over, and it carries on after a few seconds of stillness. It shows
+       our note, then ends at the tones of the day under the arch. Without WebGL,
+       or with reduced motion, it lays out flat: the photos, the note, the tones. -->
+  <section id="gallery" class="walk" data-sc-act="pin" data-sc-span="12" data-sc-drift="#fffaf4" aria-labelledby="walk-title">
+    <div data-sc-stage class="walk__stage">
+      <div class="walk__poster" aria-hidden="true">
+        <div class="room">
+          <div class="w-c"></div>
+          <div class="w-f"></div>
+          <div class="w-l"><div class="thumb" style="left:10%"><img src="assets/kiss-forest.webp" alt="" loading="lazy"></div><div class="thumb" style="left:42%"><img src="assets/hands-warm.webp" alt="" loading="lazy"></div><div class="thumb" style="left:72%"><img src="assets/ring-bw.webp" alt="" loading="lazy"></div></div>
+          <div class="w-r"><div class="thumb" style="left:70%"><img src="assets/dance.webp" alt="" loading="lazy"></div><div class="thumb" style="left:38%"><img src="assets/bench.webp" alt="" loading="lazy"></div><div class="thumb" style="left:8%"><img src="assets/ring-detail.webp" alt="" loading="lazy"></div></div>
+          <div class="w-e"><div class="plq"></div></div>
+        </div>
+      </div>
+      <div class="walk__gl"></div>
+
+      <div class="walk__intro">
+        <p class="caps"><span lang="en">Our gallery</span><span lang="es">Nuestra galería</span></p>
+        <h2 id="walk-title"><span lang="en">Walk through our story</span><span lang="es">Recorre nuestra historia</span></h2>
+        <p class="walk__go"><span lang="en">It walks by itself. Scroll anytime to go at your own pace.</span><span lang="es">Avanza sola. Desliza cuando quieras para ir a tu ritmo.</span></p>
+      </div>
+
+
+      <div class="walk__photo" aria-live="polite">
+        <span class="walk__label"><span class="walk__cap"></span><span class="walk__num"></span></span>
+      </div>
+
+
+      <ul class="gal__grid">
+          <li><button type="button" class="gal__item" data-i="0"><img src="assets/kiss-forest.webp" width="1400" height="1960" alt="Caleb lifts Neleeam in an embrace among pine trees and pink flowers." loading="lazy"><span class="gal__cap"><span lang="en">always</span><span lang="es">siempre</span></span></button></li>
+          <li><button type="button" class="gal__item" data-i="1"><img src="assets/dance.webp" width="1400" height="1960" alt="Caleb twirls Neleeam on the grass by a lake, black and white." loading="lazy"><span class="gal__cap"><span lang="en">&amp; forever</span><span lang="es">&amp; para siempre</span></span></button></li>
+          <li><button type="button" class="gal__item" data-i="2"><img src="assets/hands-warm.webp" width="1400" height="1960" alt="Caleb kisses Neleeam’s hand, her ring catching the light." loading="lazy"><span class="gal__cap"><span lang="en">yes</span><span lang="es">sí</span></span></button></li>
+          <li><button type="button" class="gal__item" data-i="3"><img src="assets/bench.webp" width="1400" height="1960" alt="The two of them kissing on a park bench, seen from behind." loading="lazy"><span class="gal__cap"><span lang="en">us</span><span lang="es">nosotros</span></span></button></li>
+          <li><button type="button" class="gal__item" data-i="4"><img src="assets/ring-bw.webp" width="1400" height="1960" alt="Neleeam smiles down at her engagement ring while Caleb holds her hand." loading="lazy"><span class="gal__cap"><span lang="en">the ring</span><span lang="es">el anillo</span></span></button></li>
+          <li><button type="button" class="gal__item" data-i="5"><img src="assets/ring-detail.webp" width="1400" height="1960" alt="Neleeam’s hand, with her engagement ring, rests in Caleb’s open palm." loading="lazy"><span class="gal__cap"><span lang="en">hand in hand</span><span lang="es">de la mano</span></span></button></li>
+      </ul>
+
+      <!-- 4 · The end of the walk: the tones of the day and our note, side by side.
+           The garden fades away behind them and they stay as part of the page. -->
+      <div class="walk__end">
+        <div class="walk__tones tones" id="tones-card">
+          <div class="sc-wrap">
+            <div>
+              <p class="caps" style="color:var(--sc-ink-soft);margin:0"><span lang="en">Attire</span><span lang="es">Vestimenta</span></p>
+              <h2><span lang="en">The tones of the day</span><span lang="es">Los tonos del día</span></h2>
+              <p lang="en">We’d love for you to join us in black-tie attire. Tuxedos are encouraged for men, though a dark formal suit is also welcome. We invite women to wear evening gowns or elegant formal dresses.</p>
+              <p lang="es">Nos encantaría que nos acompañaran con vestimenta de etiqueta. Para los hombres, sugerimos esmoquin, aunque también pueden usar un traje formal oscuro. Para las mujeres, sugerimos vestidos de gala o vestidos formales elegantes.</p>
+              <p class="note" lang="en">Please avoid jeans, casual clothing, and white.</p>
+              <p class="note" lang="es">Les pedimos que eviten la mezclilla, la ropa casual y el color blanco.</p>
+            </div>
+            <div class="swatches" aria-label="Suggested colours">
+              <div class="sw" style="background:#5e1621"><span lang="en">wine</span><span lang="es">vino</span></div>
+              <div class="sw" style="background:#8a5a33"><span lang="en">bronze</span><span lang="es">bronce</span></div>
+              <div class="sw" style="background:#5d5a30"><span lang="en">olive</span><span lang="es">oliva</span></div>
+              <div class="sw" style="background:#b39a88"><span lang="en">mauve</span><span lang="es">malva</span></div>
+              <div class="sw" style="background:#1d1b16"><span lang="en">black</span><span lang="es">negro</span></div>
+            </div>
+          </div>
+        </div>
+        <aside class="guest-note" id="note" aria-labelledby="note-title">
+          <h3 id="note-title"><span lang="en">A little note from us</span><span lang="es">Una notita de nuestra parte</span></h3>
+          <p lang="en">Thank you so much for your RSVP! We’re saving a seat and a dinner plate for every yes, so if your plans change, that’s truly OK, and it won’t hurt our feelings. We promise! We just ask that you let us know as soon as you can.</p>
+          <p lang="es">¡Muchas gracias por confirmar! Estamos reservando un lugar y un plato de cena para cada persona que dijo que sí, así que si tus planes cambian, de verdad está bien y no nos vamos a sentir mal. ¡Te lo prometemos! Solo te pedimos que nos avises lo antes posible.</p>
+          <ul lang="en">
+            <li><b>Dress code:</b> black tie, in the colors shown here.</li>
+            <li><b>Adults only:</b> we can only host the guests named on your invitation, so no kids or plus-ones.</li>
+            <li><b>Plans changed?</b> Just text us. Our numbers are at the <a href="#gifts">bottom of the page</a>.</li>
+          </ul>
+          <ul lang="es">
+            <li><b>Vestimenta:</b> etiqueta, en los colores que ves aquí.</li>
+            <li><b>Solo adultos:</b> solo podemos recibir a los invitados nombrados en tu invitación, sin niños ni acompañantes.</li>
+            <li><b>¿Cambiaron tus planes?</b> Mándanos un mensaje. Nuestros números están al <a href="#gifts">final de la página</a>.</li>
+          </ul>
+        </aside>
+      </div>
+    </div>
+    <span id="walk-start" class="walk__anchor walk__anchor--start" aria-hidden="true"></span>
+    <span id="tones" class="walk__anchor" aria-hidden="true"></span>
+  </section>
+
+  <!-- 3 · The day -->
+  <section id="day" class="day sc-section" data-sc-act="flow" data-sc-drift="#fffaf4">
+    <div class="sc-wrap">
+      <figure class="oval" data-sc-reveal="iris" data-sc-reveal-at="0.05 0.5" style="margin:0">
+        <img src="assets/ring-bw.webp" width="1400" height="1960" alt="Neleeam smiles down at her engagement ring while Caleb holds her hand." loading="lazy">
+      </figure>
+      <div data-sc-in data-sc-stagger="60">
+        <p class="lede caps"><span lang="en">Meet us at</span><span lang="es">Te esperamos en</span></p>
+        <h2>2011 Prairie Chapel Rd</h2>
+        <p class="when"><span lang="en"><b>Friday, March 12, 2027</b><br>Three in the afternoon</span><span lang="es"><b>Viernes, 12 de marzo de 2027</b><br>A las tres de la tarde</span></p>
+        <div class="row">
+          <a class="btn" href="https://www.google.com/maps/search/?api=1&query=2011%20Prairie%20Chapel%20Rd" target="_blank" rel="noopener"><span lang="en">Open in Maps</span><span lang="es">Abrir en Mapas</span></a>
+          <a class="btn btn--ghost" href="#gifts"><span lang="en">Registry</span><span lang="es">Regalos</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 · Frames -->
+  <section class="frames" data-sc-act="pan" data-sc-span="3.2" data-sc-drift="#f4ebdd">
+    <div data-sc-stage>
+      <div class="rail" data-sc-pan="0.05">
+        <div class="rail__lead">
+          <h2><span lang="en">A few frames of us</span><span lang="es">Un poco de nosotros</span></h2>
+          <p><span lang="en">From our engagement session. We can’t wait to make more memories with you.</span><span lang="es">De nuestra sesión de compromiso. Queremos crear más recuerdos contigo.</span></p>
+        </div>
+        <figure class="frame"><div data-sc-tilt="5"><img src="assets/kiss-forest.webp" width="1400" height="1960" alt="Caleb lifts Neleeam in an embrace among pine trees and pink flowers." loading="lazy"></div><figcaption>always</figcaption></figure>
+        <figure class="frame"><div data-sc-tilt="5"><img src="assets/dance.webp" width="1400" height="1960" alt="Caleb twirls Neleeam on the grass by a lake, black and white." loading="lazy"></div><figcaption>& forever</figcaption></figure>
+        <figure class="frame"><div data-sc-tilt="5"><img src="assets/hands-warm.webp" width="1400" height="1960" alt="Caleb kisses Neleeam’s hand, her ring catching the light." loading="lazy"></div><figcaption>yes</figcaption></figure>
+        <figure class="frame"><div data-sc-tilt="5"><img src="assets/bench.webp" width="1400" height="1960" alt="The two of them kissing on a park bench, seen from behind." loading="lazy"></div><figcaption>us</figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- 5 · Gifts. Close resolves and holds. -->
+  <section id="gifts" data-sc-act="pin" data-sc-span="1.3" data-sc-drift="#66632f">
+    <div data-sc-stage class="gifts">
+      <div data-sc-cue="0 1 0 0">
+        <h2><span lang="en">Registry</span><span lang="es">Regalos</span></h2>
+        <p class="lede"><span lang="en">Having you there is the real gift. If you’d like to add to it, a little toward our honeymoon or something for our first home would mean the world.</span><span lang="es">Tu presencia es el mejor regalo. Si deseas hacer algo más, un detalle para nuestra luna de miel o para nuestro primer hogar significaría muchísimo.</span></p>
+      </div>
+      <div class="medals" data-sc-cue="0 1 0 0">
+        <a class="medal" href="https://cash.app/$Neleeam" target="_blank" rel="noopener"><span class="medal__oval" data-sc-tilt="7"><svg data-lace></svg><b>Cash App</b></span><small><span lang="en">honeymoon fund</span><span lang="es">luna de miel</span></small></a>
+        <a class="medal" href="https://www.amazon.com/wedding/share/felicianowed" target="_blank" rel="noopener"><span class="medal__oval" data-sc-tilt="7"><svg data-lace></svg><b>Amazon</b></span><small><span lang="en">registry</span><span lang="es">lista de regalos</span></small></a>
+        <a class="medal" href="https://venmo.com/Neleeam" target="_blank" rel="noopener"><span class="medal__oval" data-sc-tilt="7"><svg data-lace></svg><b>Venmo</b></span><small><span lang="en">honeymoon fund</span><span lang="es">luna de miel</span></small></a>
+      </div>
+      <footer class="close-foot" data-sc-cue="0 1 0 0">
+        <span class="script"><span lang="en">With love, Neleeam &amp; Caleb</span><span lang="es">Con amor, Neleeam y Caleb</span></span>
+        <span><span lang="en">Questions? Call the bride</span><span lang="es">¿Preguntas? Llama a la novia</span> <a href="tel:+12544625501">254 462 5501</a> <span lang="en">or the groom</span><span lang="es">o al novio</span> <a href="tel:+12544660997">254 466 0997</a></span>
+      </footer>
+    </div>
+  </section>
+
+</main>
+
+<dialog class="lb" id="gal-lb" aria-label="Photo / Foto">
+  <div class="lb__top"><span class="lb__n"></span><button type="button" class="ibtn" data-lb-close><span aria-hidden="true">✕</span><span lang="en">Close</span><span lang="es">Cerrar</span></button></div>
+  <figure><img src="" alt=""></figure>
+  <div class="lb__foot">
+    <button type="button" class="ibtn" data-lb-prev aria-label="Previous photo / Foto anterior">‹</button>
+    <span class="lb__cap"></span>
+    <button type="button" class="ibtn" data-lb-next aria-label="Next photo / Foto siguiente">›</button>
+  </div>
+</dialog>
+
+<script src="scrollcraft.js"></script>
+<script>
+{
+  // The gallery walk needs WebGL and motion; without either it lays out flat.
+  {
+    const g = document.getElementById('gallery');
+    let gl = false; try { gl = !!document.createElement('canvas').getContext('webgl2'); } catch (e) {}
+    if (g && (!gl || matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      g.classList.add('walk--flat'); g.dataset.scAct = 'flow'; g.classList.add('sc-section');
+      g.querySelector('[data-sc-stage]')?.removeAttribute('data-sc-stage');
+      document.getElementById('tones')?.removeAttribute('id');
+      document.getElementById('tones-card').id = 'tones';
+    }
+  }
+  ScrollCraft.mount(document.body);
+
+  // lace medallions: a scalloped oval ring around a deep olive centre
+  const ns = 'http://www.w3.org/2000/svg';
+  document.querySelectorAll('svg[data-lace]').forEach((svg) => {
+    svg.setAttribute('viewBox', '-110 -90 220 180');
+    const rx = 92, ry = 72, n = 30;
+    let d = '';
+    for (let i = 0; i < n; i++) {
+      const a0 = i / n * Math.PI * 2, a1 = (i + 1) / n * Math.PI * 2, am = (a0 + a1) / 2;
+      const p0 = [Math.cos(a0) * rx, Math.sin(a0) * ry], p1 = [Math.cos(a1) * rx, Math.sin(a1) * ry];
+      const c = [Math.cos(am) * (rx + 13), Math.sin(am) * (ry + 13)];
+      d += (i ? '' : `M${p0[0].toFixed(1)} ${p0[1].toFixed(1)}`) + `Q${c[0].toFixed(1)} ${c[1].toFixed(1)} ${p1[0].toFixed(1)} ${p1[1].toFixed(1)}`;
+    }
+    const el = (tag, attrs) => { const e = document.createElementNS(ns, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); svg.appendChild(e); return e; };
+    el('path', { d: d + 'Z', fill: '#f3ead8' });
+    for (let i = 0; i < n; i++) { const a = (i + .5) / n * Math.PI * 2; el('circle', { cx: (Math.cos(a) * (rx + 4)).toFixed(1), cy: (Math.sin(a) * (ry + 4)).toFixed(1), r: 2.2, fill: '#c9bc9c' }); }
+    el('ellipse', { rx: rx - 8, ry: ry - 8, fill: 'none', stroke: '#d9cdb2', 'stroke-width': 3, 'stroke-dasharray': '1 5', 'stroke-linecap': 'round' });
+    el('ellipse', { rx: rx - 15, ry: ry - 15, fill: '#4a4724' });
+    el('ellipse', { rx: rx - 22, ry: ry - 22, fill: 'none', stroke: 'rgba(239,230,212,.45)', 'stroke-width': 1 });
+  });
+
+  const setLang = (l) => {
+    document.body.dataset.lang = l; document.documentElement.lang = l;
+    document.querySelectorAll('[data-set-lang]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.setLang === l));
+    try { localStorage.setItem('fel-lang', l); } catch (e) {}
+    document.dispatchEvent(new CustomEvent('langchange', { detail: l }));
+  };
+  document.querySelectorAll('[data-set-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.setLang)));
+  let saved = null; try { saved = localStorage.getItem('fel-lang'); } catch (e) {}
+  setLang(saved || ((navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en'));
+}
+</script>
+<script type="module" src="envelope.js"></script>
+<script type="module" src="gallery.js"></script>
+<script type="module" src="autoplay.js"></script>
+</body>
+</html>
