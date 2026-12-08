@@ -118,6 +118,19 @@ function setup() {
   // ---- run only while the section is on screen; build a little before ----
   let W = null, building = null, visible = false, raf = 0, last = 0, sm = -1;
   const isTouch = matchMedia('(pointer: coarse)').matches;
+  // How richly the garden is drawn: the fuller, more lifelike garden on capable devices and a
+  // lighter one on weaker phones (?q=high or ?q=lite forces one). If the full garden then runs
+  // slowly, it renders at a lower resolution by itself.
+  const tierGuess = (() => {
+    const q = new URLSearchParams(location.search).get('q');
+    if (q === 'high' || q === 'lite') return q;
+    if (navigator.connection && navigator.connection.saveData) return 'lite';
+    const mem = navigator.deviceMemory, cores = navigator.hardwareConcurrency || 4;
+    if (!isTouch) return cores >= 4 && (!mem || mem >= 4) ? 'high' : 'lite';
+    const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (ios) return Math.min(screen.width, screen.height) >= 375 ? 'high' : 'lite';
+    return (mem || 4) >= 6 && cores >= 8 ? 'high' : 'lite';
+  })();
   const ensure = () => (building ||= build().then((w) => {
     W = w;
     const s0 = progress();
@@ -162,7 +175,7 @@ function setup() {
     }));
     try { await Promise.all(['64px "Pinyon Script"', '500 32px "Cormorant Garamond"', '600 32px "Cormorant Garamond"', '700 32px "Cormorant Garamond"'].map((f) => document.fonts.load(f))); } catch (e) {}
 
-    const renderer = new THREE.WebGLRenderer({ antialias: !isTouch, powerPreference: 'high-performance' });
+    const renderer = new THREE.WebGLRenderer({ antialias: !isTouch || tierGuess === 'high', powerPreference: 'high-performance' });
     const dpr = Math.min(devicePixelRatio || 1, isTouch ? 1.5 : 2);
     renderer.setPixelRatio(dpr);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -170,6 +183,15 @@ function setup() {
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
     host.appendChild(renderer.domElement);
     const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    let HQ = tierGuess === 'high';
+    if (HQ && !/[?&]q=high/.test(location.search)) { // known slow graphics chips get the lighter garden
+      try {
+        const gl = renderer.getContext(), ext = gl.getExtension('WEBGL_debug_renderer_info');
+        const gpu = ext ? String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL)) : '';
+        if (/SwiftShader|llvmpipe|Software|Mali-[4T]|Mali-G(31|51|52|57)\b|Adreno \(TM\) [3-5]\d\d|PowerVR|Intel\(R\) HD Graphics [2-5]\d{2,3}\b/i.test(gpu)) HQ = false;
+      } catch (e) {}
+    }
+    sec.dataset.quality = HQ ? 'high' : 'lite';
 
     const tex = (c, rep) => {
       const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = aniso;
@@ -177,6 +199,22 @@ function setup() {
       return t;
     };
     const cv = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+    // a normal map from a texture's light and dark, so surfaces catch the low sun in their grain
+    const nrm = (c, rep, k = 3) => {
+      const w = c.width, h = c.height, rc = document.createElement('canvas'); rc.width = w; rc.height = h; const rx = rc.getContext('2d', { willReadFrequently: true }); rx.drawImage(c, 0, 0); const src = rx.getImageData(0, 0, w, h).data;
+      const [o, x] = cv(w, h), d = x.createImageData(w, h), L = new Float32Array(w * h);
+      for (let i = 0; i < w * h; i++) L[i] = (src[i * 4] * .3 + src[i * 4 + 1] * .59 + src[i * 4 + 2] * .11) / 255 * (src[i * 4 + 3] / 255);
+      for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+        const l = (ii, jj) => L[((jj + h) % h) * w + ((ii + w) % w)];
+        let nx = -(l(i + 1, j) - l(i - 1, j)) * k, ny = (l(i, j + 1) - l(i, j - 1)) * k, nz = 1;
+        const len = Math.hypot(nx, ny, nz); nx /= len; ny /= len; nz /= len;
+        const q = (j * w + i) * 4; d.data[q] = (nx * .5 + .5) * 255; d.data[q + 1] = (ny * .5 + .5) * 255; d.data[q + 2] = (nz * .5 + .5) * 255; d.data[q + 3] = 255;
+      }
+      x.putImageData(d, 0, 0);
+      const t = new THREE.CanvasTexture(o); t.colorSpace = THREE.NoColorSpace; t.anisotropy = aniso;
+      if (rep) { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep[0], rep[1]); }
+      return t;
+    };
     let seed = 7;
     const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
 
@@ -237,7 +275,29 @@ function setup() {
       return c;
     })();
 
-    const leafC = (() => { // a cluster of leaves, for the trees, the bushes and the arch
+    const leafC = HQ ? (() => { // the fuller garden: a sprig of real-shaped leaves, veined and shaded
+      const S0 = 512, [c, x] = cv(S0, S0);
+      const greens = ['#3a5526', '#47652c', '#567634', '#64843c', '#33492a', '#728f44', '#4f6b2a'];
+      x.lineCap = 'round';
+      for (let b = 0; b < 7; b++) { // little twigs from the middle
+        const a = b / 7 * 6.283 + rnd() * .5; x.strokeStyle = 'rgba(70,52,34,.9)'; x.lineWidth = 3 - b * .2;
+        x.beginPath(); x.moveTo(S0 / 2, S0 / 2); x.quadraticCurveTo(S0 / 2 + Math.cos(a + .3) * 90, S0 / 2 + Math.sin(a + .3) * 90, S0 / 2 + Math.cos(a) * 190, S0 / 2 + Math.sin(a) * 190); x.stroke();
+      }
+      for (let i = 0; i < 120; i++) {
+        const a = rnd() * 6.283, r = Math.pow(rnd(), .6) * 200, px = S0 / 2 + Math.cos(a) * r, py = S0 / 2 + Math.sin(a) * r;
+        const L = 26 + rnd() * 22, Wd = L * (.36 + rnd() * .12), ang = a + (rnd() - .5) * 1.4;
+        x.save(); x.translate(px, py); x.rotate(ang);
+        let base = greens[Math.floor(rnd() * greens.length)]; if (rnd() < .07) base = rnd() < .5 ? '#8f9a3e' : '#a08a3a';
+        const g = x.createLinearGradient(0, -Wd, 0, Wd); g.addColorStop(0, 'rgba(0,0,0,.25)'); g.addColorStop(.5, 'rgba(255,255,220,.12)'); g.addColorStop(1, 'rgba(0,0,0,.3)');
+        x.beginPath(); x.moveTo(-L, 0); x.bezierCurveTo(-L * .45, -Wd * 1.1, L * .35, -Wd, L, 0); x.bezierCurveTo(L * .35, Wd, -L * .45, Wd * 1.1, -L, 0);
+        x.fillStyle = base; x.fill(); x.fillStyle = g; x.fill();
+        x.strokeStyle = 'rgba(225,235,180,.35)'; x.lineWidth = 1.3; x.beginPath(); x.moveTo(-L, 0); x.lineTo(L * .9, 0); x.stroke();
+        x.lineWidth = .7; x.strokeStyle = 'rgba(225,235,180,.18)';
+        for (let v = -.6; v < .8; v += .28) { x.beginPath(); x.moveTo(L * v, 0); x.lineTo(L * (v + .2), -Wd * .7); x.moveTo(L * v, 0); x.lineTo(L * (v + .2), Wd * .7); x.stroke(); }
+        x.restore();
+      }
+      return c;
+    })() : (() => { // a cluster of leaves, for the trees, the bushes and the arch
       const [c, x] = cv(256, 256);
       const greens = ['#3d5a28', '#4b6a2e', '#5c7c36', '#6d8c40', '#34502a', '#7a9446'];
       for (let i = 0; i < 90; i++) {
@@ -263,7 +323,21 @@ function setup() {
       }
       return c;
     })();
-    const barkC = (() => {
+    const barkC = HQ ? (() => { // deep, ridged bark with a little lichen
+      const w = 256, h = 512, [c, x] = cv(w, h);
+      x.fillStyle = '#5c4835'; x.fillRect(0, 0, w, h);
+      for (let i = 0; i < 46; i++) { // the ridges, lit, and the fissures between them
+        let px = rnd() * w; const wd = 4 + rnd() * 12;
+        x.strokeStyle = `rgba(150,128,100,${.25 + rnd() * .25})`; x.lineWidth = wd;
+        for (const o of [-w, 0, w]) { x.beginPath(); let yy = -20, xx = px + o; x.moveTo(xx, yy); while (yy < h + 20) { yy += 18 + rnd() * 30; xx += (rnd() - .5) * 10; x.lineTo(xx, yy); } x.stroke(); }
+      }
+      for (let i = 0; i < 70; i++) {
+        const px = rnd() * w; x.strokeStyle = `rgba(22,15,9,${.45 + rnd() * .4})`; x.lineWidth = 1.5 + rnd() * 3.5;
+        for (const o of [-w, 0, w]) { x.beginPath(); let yy = rnd() * h - 60, xx = px + o; const end = yy + 60 + rnd() * 260; x.moveTo(xx, yy); while (yy < end) { yy += 10 + rnd() * 20; xx += (rnd() - .5) * 7; x.lineTo(xx, yy); } x.stroke(); if (end > h) { x.save(); x.translate(0, -h); x.stroke(); x.restore(); } }
+      }
+      for (let i = 0; i < 18; i++) { const r = 4 + rnd() * 14; wrapAt(w, h, rnd() * w, rnd() * h, r, (px, py) => { x.fillStyle = `rgba(${rnd() < .5 ? '150,160,120' : '120,130,90'},${.2 + rnd() * .2})`; x.beginPath(); x.ellipse(px, py, r, r * 1.6, 0, 0, 6.283); x.fill(); }); }
+      return c;
+    })() : (() => {
       const [c, x] = cv(128, 256);
       x.fillStyle = '#5a4634'; x.fillRect(0, 0, 128, 256);
       for (let i = 0; i < 260; i++) {
@@ -349,7 +423,14 @@ function setup() {
     }));
     sky.renderOrder = -10;
     scene.add(sky);
-    scene.add(new THREE.HemisphereLight('#ffe6c4', '#6a5f34', 1.55));
+    scene.add(new THREE.HemisphereLight('#ffe6c4', '#6a5f34', HQ ? 1.0 : 1.55));
+    if (HQ) { // the warm sky and the grass below light the garden from every side
+      const pm = new THREE.PMREMGenerator(renderer), es = new THREE.Scene();
+      es.add(new THREE.Mesh(sky.geometry, sky.material));
+      es.add(new THREE.Mesh(new THREE.SphereGeometry(90, 24, 8, 0, Math.PI * 2, Math.PI * .5, Math.PI * .5), new THREE.MeshBasicMaterial({ color: '#6b6334', side: THREE.BackSide })));
+      scene.environment = pm.fromScene(es, .02, .1, 250).texture; scene.environmentIntensity = .6;
+      pm.dispose();
+    }
     const sun = new THREE.DirectionalLight('#ffb867', 4.6);
     const glow = new THREE.DirectionalLight('#ffcf9a', .55); glow.position.set(-.5, .6, 1); scene.add(glow); // warm bounce on the faces turned away from the sun
     sun.castShadow = true;
@@ -367,7 +448,9 @@ function setup() {
     const L = zFront - zBack, zMid = (zFront + zBack) / 2;
     const zNear = zFront + 8, zFar = zBack - 14; // how far the garden reaches
     sun.target.position.set(0, 0, (zFront + zBack) / 2 - 4); sun.position.copy(sun.target.position).addScaledVector(sunDir, 50);
-    const lam = (o) => new THREE.MeshLambertMaterial(o);
+    // the fuller garden lights everything physically (with the sky around it); the lighter one keeps it simple
+    const lam = (o, pbr) => (HQ ? new THREE.MeshStandardMaterial({ roughness: .9, metalness: 0, ...o, ...pbr }) : new THREE.MeshLambertMaterial(o));
+    const NS = (k) => new THREE.Vector2(k, k);
     const plane = (w, h, m) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
     const box = (w, h, d, m) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
     const add = (m, x, y, z, ry = 0, rx = 0) => { m.position.set(x, y, z); m.rotation.set(rx, ry, 0); scene.add(m); return m; };
@@ -421,12 +504,93 @@ function setup() {
         cs[i * 3] = k * (.95 + .12 * n2); cs[i * 3 + 1] = k; cs[i * 3 + 2] = k * (.9 + .1 * n2);
       }
       g.setAttribute('color', new THREE.BufferAttribute(cs, 3));
-      const m = new THREE.Mesh(g, lam({ map: tex(grassC, [gw / 3.2, gl / 3.2]), vertexColors: true }));
+      const m = new THREE.Mesh(g, lam({ map: tex(grassC, [gw / 3.2, gl / 3.2]), vertexColors: true }, HQ && { roughness: .97, normalMap: nrm(grassC, [gw / 3.2, gl / 3.2], 4), normalScale: NS(.9) }));
       m.userData.noCast = true; scene.add(m);
     }
     // the trail of stepping stones
+    // In the fuller garden each stone is a real slab: its own worn outline, bevelled edges and
+    // a speckled face, set a little into the lawn, with the earth worn bare between them.
+    function buildStones() {
+      const stoneTex = (() => {
+        const W0 = 512, [c, x] = cv(W0, W0);
+        x.fillStyle = '#d9d2c2'; x.fillRect(0, 0, W0, W0);
+        for (let i = 0; i < 60; i++) { // soft blotches of weathering
+          const r = 20 + rnd() * 70, a = .05 + rnd() * .1, dark = rnd() < .55;
+          wrapAt(W0, W0, rnd() * W0, rnd() * W0, r, (px, py) => { const g = x.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, dark ? `rgba(80,70,50,${a})` : `rgba(255,252,240,${a})`); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(px - r, py - r, 2 * r, 2 * r); });
+        }
+        for (let i = 0; i < 9000; i++) { // the grain of the stone
+          const s0 = .6 + rnd() * 1.8, v = rnd();
+          x.fillStyle = v < .5 ? `rgba(60,52,40,${.12 + rnd() * .25})` : v < .85 ? `rgba(255,250,236,${.12 + rnd() * .3})` : `rgba(120,96,70,${.2 + rnd() * .2})`;
+          wrapAt(W0, W0, rnd() * W0, rnd() * W0, 3, (px, py) => x.fillRect(px, py, s0, s0));
+        }
+        for (let i = 0; i < 26; i++) { // a little lichen
+          const r = 3 + rnd() * 9;
+          wrapAt(W0, W0, rnd() * W0, rnd() * W0, r, (px, py) => { x.fillStyle = `rgba(${rnd() < .5 ? '170,168,120' : '120,130,80'},${.18 + rnd() * .2})`; x.beginPath(); x.arc(px, py, r, 0, 6.283); x.fill(); });
+        }
+        return c;
+      })();
+      const pos = [], nor = [], uv = [], colr = [], cC = new THREE.Color();
+      const tones = ['#d8cdb4', '#cbbf9f', '#ddd3bd', '#c4b597', '#d0c3a6', '#bfb194'];
+      const z0 = zBack + 2.3, z1 = zNear - 1.5;
+      for (let z = z1; z > z0; z -= .76 + rnd() * .1) {
+        let x = -PATHW / 2 + .05 + rnd() * .06;
+        while (x < PATHW / 2 - .3) {
+          let w = .6 + rnd() * .42; if (PATHW / 2 - (x + w) < .42) w = PATHW / 2 - .05 - x;
+          const d = .5 + rnd() * .16, shp = new THREE.Shape(), K = 16;
+          for (let k = 0; k < K; k++) {
+            const a = k / K * Math.PI * 2, j = .9 + rnd() * .1, ca = Math.cos(a), sa = Math.sin(a);
+            const px = Math.sign(ca) * Math.pow(Math.abs(ca), .45) * (w / 2 - .04) * j, py = Math.sign(sa) * Math.pow(Math.abs(sa), .45) * (d / 2 - .04) * j;
+            if (k) shp.lineTo(px, py); else shp.moveTo(px, py);
+          }
+          shp.closePath();
+          const g = new THREE.ExtrudeGeometry(shp, { depth: .035, bevelEnabled: true, bevelThickness: .022, bevelSize: .035, bevelSegments: 3, curveSegments: 2 });
+          g.rotateX(-Math.PI / 2);
+          const cx = x + w / 2 + (rnd() - .5) * .04, cz = z + (rnd() - .5) * .12;
+          g.applyMatrix4(mk(new V3(cx, -.035 + rnd() * .012, cz), qE((rnd() - .5) * .05, (rnd() - .5) * .22, (rnd() - .5) * .05), new V3(1, 1, 1)));
+          const P = g.attributes.position, Nn = g.attributes.normal;
+          cC.set(tones[Math.floor(rnd() * tones.length)]).multiplyScalar(.8 + rnd() * .1);
+          const ou = rnd() * 7, ov = rnd() * 7;
+          for (let i = 0; i < P.count; i++) {
+            pos.push(P.getX(i), P.getY(i), P.getZ(i)); nor.push(Nn.getX(i), Nn.getY(i), Nn.getZ(i));
+            uv.push((P.getX(i) - cx) * .9 + ou, (P.getZ(i) - cz) * .9 + ov + P.getY(i) * .9);
+            const edge = Math.max(0, Math.min(1, (P.getY(i) + .03) / .06)); // darker where the stone meets the soil
+            colr.push(cC.r * (.7 + .3 * edge), cC.g * (.7 + .3 * edge), cC.b * (.68 + .32 * edge));
+          }
+          g.dispose();
+          x += w + .07 + rnd() * .06;
+        }
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+      g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(colr, 3));
+      const st = new THREE.Mesh(g, lam({ map: tex(stoneTex, [1, 1]), vertexColors: true }, { roughness: .88, normalMap: nrm(stoneTex, [1, 1], 5), normalScale: NS(.8) }));
+      st.userData.noCast = true; scene.add(st);
+      // bare, trodden earth along the trail, fading into the lawn at its edges
+      const soil = (() => {
+        const w = 256, h = 512, [c, x] = cv(w, h);
+        x.fillStyle = '#6f5c3f'; x.fillRect(0, 0, w, h);
+        for (let i = 0; i < 70; i++) { const r = 10 + rnd() * 40; wrapAt(w, h, rnd() * w, rnd() * h, r, (px, py) => { const g2 = x.createRadialGradient(px, py, 0, px, py, r); g2.addColorStop(0, rnd() < .5 ? 'rgba(50,40,24,.3)' : 'rgba(150,128,90,.25)'); g2.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g2; x.fillRect(px - r, py - r, 2 * r, 2 * r); }); }
+        for (let i = 0; i < 2600; i++) { const s0 = .8 + rnd() * 2.6; x.fillStyle = rnd() < .5 ? `rgba(190,172,140,${.2 + rnd() * .4})` : `rgba(40,32,20,${.2 + rnd() * .3})`; wrapAt(w, h, rnd() * w, rnd() * h, 3, (px, py) => x.fillRect(px, py, s0, s0 * (.6 + rnd() * .6))); }
+        x.lineWidth = 1.1;
+        for (let i = 0; i < 900; i++) { const l = 3 + rnd() * 8; x.strokeStyle = ['#6d8040', '#55692f', '#8a9a52'][Math.floor(rnd() * 3)]; x.globalAlpha = .35 + rnd() * .4; const px = rnd() * w, py = rnd() * h, k = Math.min(px, w - px) / (w / 2); if (rnd() > .35 + k * .6) { x.beginPath(); x.moveTo(px, py); x.lineTo(px + (rnd() - .5) * 3, py - l); x.stroke(); } }
+        x.globalAlpha = 1; x.globalCompositeOperation = 'destination-in';
+        const e = x.createLinearGradient(0, 0, w, 0); e.addColorStop(0, 'rgba(0,0,0,0)'); e.addColorStop(.22, 'rgba(0,0,0,.7)'); e.addColorStop(.5, 'rgba(0,0,0,.82)'); e.addColorStop(.78, 'rgba(0,0,0,.7)'); e.addColorStop(1, 'rgba(0,0,0,0)');
+        x.fillStyle = e; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'source-over';
+        return c;
+      })();
+      const len = zNear - zBack - 1;
+      const sm = lift(lam({ map: tex(soil, [1, len / 3]), transparent: true, depthWrite: false, vertexColors: true }, { roughness: 1 }));
+      const sg = new THREE.PlaneGeometry(PATHW + .7, len, 1, 40), sP = sg.attributes.position, sA = new Float32Array(sP.count * 4);
+      for (let i = 0; i < sP.count; i++) { // the worn earth thins out where the stones stop, into the lawn by the arch
+        const fromFar = len / 2 - sP.getY(i);
+        sA.set([1, 1, 1, Math.max(0, Math.min(1, (fromFar - .6) / 1.6))], i * 4);
+      }
+      sg.setAttribute('color', new THREE.BufferAttribute(sA, 4));
+      const sp = add(new THREE.Mesh(sg, sm), 0, .004, (zNear + zBack) / 2 + .5, 0, -Math.PI / 2);
+      sp.userData.noCast = true; sp.renderOrder = -1;
+    }
     const PATHW = 2.4;
-    {
+    if (HQ) buildStones(); else {
       const len = zNear - zBack - 4;
       const t = tex(stoneC, [1, len / 4.8]);
       const m = add(plane(PATHW, len, lift(lam({ map: t, alphaTest: .5 }))), 0, .006, zBack + 4 + len / 2 - 4, 0, -Math.PI / 2);
@@ -519,11 +683,11 @@ function setup() {
       const x = (rnd() - .5) * 22, z = zBack - 4.5 - rnd() * (zBack - 2 - zFar);
       tree(new V3(x, 0, z), 6.2 + rnd() * 3, new V3((rnd() - .5), 0, (rnd() - .5)), .28 + rnd() * .16, wood3);
     }
-    const barkM = lam({ map: tex(barkC, [1, 1]), color: '#b7a896' });
+    const barkM = lam({ map: tex(barkC, [1, 1]), color: HQ ? '#c8baa6' : '#b7a896' }, HQ && { roughness: .95, normalMap: nrm(barkC, [1, 1], 6), normalScale: NS(1.2) });
     inst(woodG, barkM, wood);
-    inst(trunkG, lam({ map: tex(barkC, [2, 3]), color: '#a99a88' }), bole);
+    inst(trunkG, lam({ map: tex(barkC, [2, 3]), color: HQ ? '#bcae9a' : '#a99a88' }, HQ && { roughness: .95, normalMap: nrm(barkC, [2, 3], 6), normalScale: NS(1.2) }), bole);
     const cardG = new THREE.PlaneGeometry(1, 1);
-    const leafM = (amp, rigid, freq) => sway(lam({ map: leafMap, alphaTest: .5, side: THREE.DoubleSide, emissive: '#1c2612' }), amp, rigid, freq);
+    const leafM = (amp, rigid, freq) => sway(lam({ map: leafMap, alphaTest: .5, side: THREE.DoubleSide, emissive: '#1c2612' }, HQ && { roughness: .62, emissive: '#2a3312' }), amp, rigid, freq);
     // only some of the leaves block the sun, so the shade is dappled with light
     const thinShade = (keep) => {
       const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: leafMap, alphaTest: .5, side: THREE.DoubleSide });
@@ -668,8 +832,8 @@ function setup() {
       x.fillText(`${i + 1} · ${N}`, w / 2, h * .78);
       if (labelTex[i]) labelTex[i].needsUpdate = true;
     };
-    const woodM = lam({ map: tex(woodC) });
-    const frameM = lam({ color: '#8a6a3d' }), creamM = lam({ color: '#f6eee0' });
+    const woodM = lam({ map: tex(woodC) }, HQ && { roughness: .78, normalMap: nrm(woodC, null, 3) });
+    const frameM = lam({ color: '#8a6a3d' }, { roughness: .45 }), creamM = lam({ color: '#f6eee0' }, { roughness: .95 });
     const beam = (g, a, b, t) => {
       const d = new V3().subVectors(b, a), m = box(t, d.length(), t, woodM);
       m.position.copy(a).addScaledVector(d, .5); m.quaternion.setFromUnitVectors(UP, d.normalize()); g.add(m); return m;
@@ -730,14 +894,15 @@ function setup() {
     }
     // a lawn of real blades in patches, dense near the trail and coarser further out
     const patchG = (() => {
-      const nb = isTouch ? 22 : 34, pos = [], cl = [], nr = [], idx = [];
-      const c0 = new THREE.Color('#2f4419'), c1 = new THREE.Color('#8ea54c'), c2 = new THREE.Color('#b9b764'), t = new THREE.Color();
+      const nb = HQ ? (isTouch ? 38 : 54) : (isTouch ? 22 : 34), pos = [], cl = [], nr = [], idx = [];
+      const c0 = new THREE.Color('#2f4419'), c1 = new THREE.Color('#8ea54c'), c2 = new THREE.Color('#b9b764'), c3 = new THREE.Color('#c8b47a'), t = new THREE.Color();
       for (let k = 0; k < nb; k++) {
         const r = Math.sqrt(rnd()) * .42, a = rnd() * 6.283, bx = Math.cos(a) * r, bz = Math.sin(a) * r;
-        const h = .15 + rnd() * .27, w = .016 + rnd() * .012, fa = rnd() * 6.283, px = -Math.sin(fa) * w, pz = Math.cos(fa) * w;
+        const h = .15 + rnd() * .27, w = HQ ? .009 + rnd() * .009 : .016 + rnd() * .012, fa = rnd() * 6.283, px = -Math.sin(fa) * w, pz = Math.cos(fa) * w;
         const ln = (rnd() - .2) * .14, lx = Math.cos(a) * ln, lz = Math.sin(a) * ln, i0 = pos.length / 3;
         pos.push(bx - px, 0, bz - pz, bx + px, 0, bz + pz, bx - px * .7 + lx * .35, h * .5, bz - pz * .7 + lz * .35, bx + px * .7 + lx * .35, h * .5, bz + pz * .7 + lz * .35, bx + lx, h, bz + lz);
         const tip = t.copy(c1).lerp(c2, rnd() * .7), midc = c0.clone().lerp(tip, .55);
+        if (HQ && rnd() < .12) tip.lerp(c3, .6 + rnd() * .4); // a few dry blades, as in a real lawn
         for (const c of [c0, c0, midc, midc, tip]) cl.push(c.r, c.g, c.b);
         for (let v = 0; v < 5; v++) nr.push(0, 1, 0);
         idx.push(i0, i0 + 1, i0 + 2, i0 + 1, i0 + 3, i0 + 2, i0 + 2, i0 + 3, i0 + 4);
@@ -758,9 +923,9 @@ function setup() {
     const inner = isTouch ? 6.5 : 7.5, st = isTouch ? .62 : .5, outer = isTouch ? 12 : 14, st2 = isTouch ? 1.2 : .9;
     lawn(-inner, inner, st, .95, 1.3);
     lawn(-outer, -inner, st2, 1.4, 1.9); lawn(inner, outer, st2, 1.4, 1.9);
-    const grassMesh = inst(patchG, sway(lam({ vertexColors: true, side: THREE.DoubleSide }), .4, 0, 1.1), L_grass);
+    const grassMesh = inst(patchG, sway(lam({ vertexColors: true, side: THREE.DoubleSide }, { roughness: .55 }), .4, 0, 1.1), L_grass);
     grassMesh.userData.noCast = true;
-    const flowerM = (o, amp = .35) => sway(lam(o), amp, 0, 1);
+    const flowerM = (o, amp = .35) => sway(lam(o, { roughness: .6 }), amp, 0, 1);
     inst(stemG, flowerM({}), L_stem);
     inst(strapG, flowerM({ side: THREE.DoubleSide }), L_leaf);
     inst(tulipG, flowerM({ side: THREE.DoubleSide }), L_tulip);
@@ -938,7 +1103,7 @@ function setup() {
     function shadeAll(root) {
       root.traverse((o) => {
         if (!o.isMesh) return;
-        const lit = o.material && o.material.isMeshLambertMaterial;
+        const lit = o.material && (o.material.isMeshLambertMaterial || o.material.isMeshStandardMaterial);
         o.receiveShadow = !!lit && o.material !== creamM && o.material !== frameM; // the frames stay bright
         o.castShadow = !!lit && !o.userData.noCast;
       });
@@ -947,7 +1112,7 @@ function setup() {
 
     // ---- a flower-covered arch over the sign, with hedges either side ----
     {
-      const archM = lam({ color: '#efe7da' });
+      const archM = lam({ color: '#efe7da' }, { roughness: .55 });
       const R = 2.75, H0 = 3.9, rise = .78, zs = [zBack + .38, zBack - .38];
       class Arc extends THREE.Curve {
         constructor(z) { super(); this.z = z; }
@@ -977,7 +1142,7 @@ function setup() {
       inst(cardG, leafM(.0006, 0, .8), AL);
       inst(peonyG, sway(lam({ vertexColors: true }), .0006, 0, .8), AB);
       inst(cupG, sway(lam({ vertexColors: true, side: THREE.DoubleSide }), .0006, 0, .8), AB);
-      const hm = lam({ map: tex(hedgeC, [5, 1]) });
+      const hm = lam({ map: tex(hedgeC, [5, 1]) }, HQ && { normalMap: nrm(hedgeC, [5, 1], 5), normalScale: NS(1.3) });
       for (const sx of [-1, 1]) add(box(7, 1.3, 1.1, hm), sx * (R + .45 + 3.5), .65, zBack - .1);
     }
     document.addEventListener('langchange', () => { for (let i = 0; i < N; i++) drawLabel(i); requestAnimationFrame(() => { tall = null; hangPlaque(boardShape()); makePath(); }); });
@@ -1069,7 +1234,21 @@ function setup() {
     if (!isTouch) addEventListener('pointermove', (e) => { look.tx = (e.clientX / innerWidth - .5) * 2; look.ty = (e.clientY / innerHeight - .5) * 2; }, { passive: true });
 
     let curU = 0, lastBob = 0;
+    // if this device struggles to keep up, draw fewer pixels (twice at most), so the walk stays smooth
+    const perf = { n: 0, sum: 0, steps: 0 };
+    function watchFrames(dt) {
+      if (perf.steps >= 2 || dt > .1 || dt <= 0) return;
+      if (++perf.n <= 40) return;
+      perf.sum += dt;
+      if (perf.n < 160) return;
+      const avg = perf.sum / 120; perf.n = 0; perf.sum = 0;
+      if (avg <= .034) return;
+      const cur = renderer.getPixelRatio(), next = perf.steps ? Math.min(cur, .75) : Math.min(cur * .75, 1);
+      perf.steps++;
+      if (next < cur) { renderer.setPixelRatio(next); sec.dataset.res = String(next); }
+    }
     function renderHall(u, dt, t) {
+      watchFrames(dt);
       look.x += (look.tx - look.x) * (1 - Math.exp(-dt * 3)); look.y += (look.ty - look.y) * (1 - Math.exp(-dt * 3));
       const p = pose(u);
       const moving = Math.abs(u - curU) / Math.max(dt, 1e-3) * 30;
