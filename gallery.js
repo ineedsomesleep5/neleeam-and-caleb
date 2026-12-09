@@ -131,11 +131,31 @@ function setup() {
     if (ios) return Math.min(screen.width, screen.height) >= 375 ? 'high' : 'lite';
     return (mem || 4) >= 6 && cores >= 8 ? 'high' : 'lite';
   })();
+  // Inside the gate on the invitation page (garden.html?window=1) the garden is first a small
+  // window: drawn at a modest resolution, thirty times a second, swaying a little, and not at all
+  // while the gate is off screen. Stepping in brings it to full size and the walk carries on.
+  const EMBED = !!window.GARDEN_WINDOW, docEl = document.documentElement;
+  const inWin = () => EMBED && docEl.classList.contains('is-window');
+  let paused = false, winK = 0, aimAt = -1e9, lastDraw = 0;
+  const readySoon = () => {
+    const go = () => setTimeout(() => document.dispatchEvent(new Event('garden:ready')), 350);
+    if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true }); // after autoplay.js has set the window's view
+  };
+  const restart = () => { if (visible && !paused) { cancelAnimationFrame(raf); last = 0; raf = requestAnimationFrame(frame); } };
+  if (EMBED) {
+    document.addEventListener('garden:pause', (e) => { paused = !!e.detail.on; restart(); });
+    document.addEventListener('garden:scale', (e) => { winK = +e.detail.k || 0; if (inWin()) W?.res(winK); });
+    document.addEventListener('garden:aim', (e) => { if (e.detail.x == null) { aimAt = -1e9; return; } aimAt = performance.now(); W?.aim(e.detail.x, e.detail.y); });
+    document.addEventListener('garden:enter', () => { paused = false; W?.res(0); restart(); });
+    document.addEventListener('garden:rest', () => { sm = -1; W?.res(winK); W?.aim(0, 0); readySoon(); });
+  }
   const ensure = () => (building ||= build().then((w) => {
     W = w;
+    if (inWin()) w.res(winK);
     const s0 = progress();
     try { w.warm(s0); } catch (e) {} // compile shaders, upload textures, light it once
     requestAnimationFrame(() => sec.classList.add('is-live'));
+    if (EMBED) readySoon();
     return w;
   })
     .catch((e) => { console.error(e); sec.classList.add('walk--failed'); return null; }));
@@ -155,8 +175,12 @@ function setup() {
   addEventListener('scroll', () => { if (visible) return; const p = progress(); if (p !== sm) { sm = p; overlays(sm); } }, { passive: true });
 
   function frame(now) {
-    if (!visible) return;
+    if (!visible || (paused && inWin())) return;
     raf = requestAnimationFrame(frame);
+    const win = inWin();
+    if (win && now - lastDraw < 30) return; // the small window draws thirty times a second
+    lastDraw = now;
+    if (win && W && now - aimAt > 1500) W.aim(Math.sin(now / 4300) * .75, Math.sin(now / 6100 + 1) * .35); // a slow look around
     const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
     const target = progress();
     sm = sm < 0 ? target : sm + (target - sm) * (1 - Math.exp(-dt * 3.2));
@@ -1258,6 +1282,7 @@ function setup() {
     // if this device struggles to keep up, draw fewer pixels (twice at most), so the walk stays smooth
     const perf = { n: 0, sum: 0, steps: 0 };
     function watchFrames(dt) {
+      if (inWin()) return;
       if (perf.steps >= 2 || dt > .1 || dt <= 0) return;
       if (++perf.n <= 40) return;
       perf.sum += dt;
@@ -1302,6 +1327,9 @@ function setup() {
       near() { return nearI; }, // the photo you are turning toward
       refit() { refit(); },
       warm(u) { renderer.compile(scene, camera); renderHall(u, 0, 0); },
+      // the small window needs only about as many pixels as it shows; k = 0 is the full screen again
+      res(k) { const r = k ? Math.max(.5, Math.min(dpr, dpr * k * 1.15)) : dpr; if (Math.abs(renderer.getPixelRatio() - r) > .01) renderer.setPixelRatio(r); },
+      aim(x, y) { look.tx = x; look.ty = y; },
     };
   }
 }

@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  // Inside the gate on the invitation page this page is a live window onto the garden (see peek.js there).
+  window.GARDEN_WINDOW = window.parent !== window && /[?&]window=1(&|$)/.test(location.search);
+  if (window.GARDEN_WINDOW) document.documentElement.classList.add('is-embed', 'is-window');
+</script>
 <title>Our garden · Neleeam &amp; Caleb</title>
 <meta name="claude:search" content="An optional walk through a small 3D garden hall past Neleeam and Caleb’s engagement photos, ending at a goodbye card; part of their wedding website, with a simple photo grid as the alternative view.">
 <meta name="description" content="The wedding of Neleeam and Caleb Feliciano, Friday, March 12, 2027. Invitation, details and registry.">
@@ -323,6 +328,13 @@
   .walk__bye .btn--bye { margin-top: 1.1rem; background: #3f3d1f; color: #fffaf4; border-color: #3f3d1f; }
   .walk--flat .walk__end { grid-template-columns: minmax(0, 1fr); justify-items: center; }
   .walk--flat .walk__bye { padding: 1rem; }
+  /* inside the gate: only the garden shows until the guest steps in, then the walk's own bar and words fade up */
+  html.is-embed { overscroll-behavior: none; scrollbar-width: none; }
+  html.is-embed::-webkit-scrollbar { display: none; }
+  html.is-window { overflow: hidden; }
+  html.is-window .bar, html.is-window [data-sc-progress], html.is-window .walk__intro, html.is-window .walk__photo,
+  html.is-window .walk__end, html.is-window .garden-foot, html.is-window .sc-grain { opacity: 0 !important; visibility: hidden; }
+  html.win-reveal .bar, html.win-reveal [data-sc-progress], html.win-reveal .walk__intro { transition: opacity .9s ease .5s, visibility 0s; }
 </style>
 </head>
 <body data-lang="en">
@@ -451,6 +463,32 @@
   document.querySelectorAll('[data-set-lang]').forEach((b) => b.addEventListener('click', () => setLang(b.dataset.setLang)));
   let saved = null; try { saved = localStorage.getItem('fel-lang'); } catch (e) {}
   setLang(saved || ((navigator.language || '').toLowerCase().startsWith('es') ? 'es' : 'en'));
+
+  // Inside the gate: the invitation page steers this window, and links back to the invitation
+  // shrink the garden into the arch again instead of loading the page anew.
+  if (window.GARDEN_WINDOW) {
+    const docEl = document.documentElement, up = (m) => { try { parent.postMessage(m, '*'); } catch (e) {} };
+    addEventListener('message', (e) => {
+      if (e.source !== parent) return;
+      const d = e.data || {};
+      if (typeof d.type !== 'string' || d.type.indexOf('garden-') !== 0) return;
+      if (d.type === 'garden-lang') { if ((d.lang === 'en' || d.lang === 'es') && d.lang !== document.body.dataset.lang) setLang(d.lang); return; }
+      if (d.type === 'garden-enter') {
+        docEl.classList.add('win-reveal'); docEl.classList.remove('is-window');
+        setTimeout(() => docEl.classList.remove('win-reveal'), 1600);
+      }
+      if (d.type === 'garden-leave') docEl.classList.add('is-window');
+      document.dispatchEvent(new CustomEvent('garden:' + d.type.slice(7), { detail: d }));
+    });
+    document.addEventListener('langchange', (e) => up({ type: 'garden-lang', lang: e.detail }));
+    document.addEventListener('garden:ready', () => up({ type: 'garden-ready' }));
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest && e.target.closest('a[href^="index.html"]');
+      if (!a || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      up({ type: 'garden-exit', hash: a.getAttribute('href').split('#')[1] || '' });
+    });
+  }
 }
 </script>
 <script type="module" src="gallery.js"></script>

@@ -379,8 +379,12 @@
 
   /* 8 · the garden gate */
   .gate { padding: clamp(5rem, 12vh, 8rem) var(--sc-gutter) clamp(4rem, 10vh, 6rem); display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(3rem, 7vw, 6rem); align-items: center; max-width: 1120px; margin: 0 auto; }
-  .gate__arch { width: min(380px, 70vw); aspect-ratio: 3 / 4.2; justify-self: center; }
-  .gate__view { position: absolute; inset: var(--band, 30px); border-radius: 999px 999px 0 0; overflow: hidden; container-type: size; background: #e5d7bf; }
+  .gate__arch { position: relative; display: block; width: min(380px, 70vw); aspect-ratio: 3 / 4.2; justify-self: center; }
+  /* a black painted window: the view sits just under the frame's opening (frame drawn in a 300 x 420 box) */
+  .gate__view { position: absolute; inset: 3.5% 5% 8.8%; border-radius: 999px 999px 0 0; overflow: hidden; container-type: size; background: #e5d7bf; }
+  .gate__frame { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 2;
+                 filter: drop-shadow(0 16px 26px rgba(0,0,0,.5)); transition: opacity .45s ease, transform .9s cubic-bezier(.62,0,.24,1); transform-origin: 50% 45%; }
+  .gate__arch.is-going .gate__frame { opacity: 0; transform: scale(1.08); }
   .gate__copy .caps { margin: 0; color: var(--silver-dim); }
   .gate__copy h2 { font-family: var(--script); font-weight: 400; font-size: clamp(3rem, 2rem + 3vw, 4.6rem); line-height: 1.05; margin: .08em 0 .3em; color: #eef0f2; text-shadow: 0 2px 18px rgba(0,0,0,.35); }
   .gate__copy p { margin: 0 0 1.6rem; color: #d9dde0; max-width: 40ch; }
@@ -388,6 +392,18 @@
   .gate__peek { position: absolute; inset: -4%; width: 108%; height: 108%; object-fit: cover; object-position: 62% 55%; transition: transform 2.4s cubic-bezier(.2,.7,.2,1); }
   .gate__arch:hover .gate__peek, .gate__arch:focus-visible .gate__peek { transform: scale(1.07) translateY(1.5%); }
   .gate__view::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 70% 60% at 50% 55%, rgba(0,0,0,0) 45%, rgba(20,30,15,.25) 80%, rgba(10,18,8,.55) 100%); }
+  /* the live window onto the garden (peek.js): the garden page, laid out at full screen size and drawn small inside the arch */
+  .gate__live { position: absolute; left: 50%; top: 50%; width: 100vw; height: 100vh; border: 0; display: block; background: #0e1912;
+    transform: translate(-50%, -50%) scale(var(--k, .5)); transform-origin: 50% 50%; pointer-events: none; opacity: 0; transition: opacity .9s ease; }
+  .gate__arch.is-live .gate__live { opacity: 1; }
+  .gate__arch.is-going { transform: none !important; opacity: 1 !important; }
+  .gate__view.is-pinned { position: fixed; inset: auto; z-index: 1000; }
+  .gate__view.is-full { position: fixed; inset: 0; width: 100%; height: 100%; border-radius: 0; z-index: 1000; }
+  .gate__view.is-full .gate__live { left: 0; top: 0; width: 100% !important; height: 100% !important; transform: none; pointer-events: auto; }
+  .gate__view::after { transition: opacity .6s ease; }
+  .gate__view.is-pinned::after, .gate__view.is-full::after { opacity: 0; }
+  html.garden-open .bar, html.garden-open body::after, html.garden-open [data-sc-progress] { opacity: 0 !important; pointer-events: none; transition: opacity .5s ease; }
+  html.garden-lock { overflow: hidden; }
   @media (max-width: 860px) { .gate { grid-template-columns: minmax(0, 1fr); text-align: center; } .gate__copy p { margin-inline: auto; } .gate__arch { width: min(300px, 72vw); } }
 
   /* 9 · the close */
@@ -670,10 +686,32 @@
   <!-- 8 · The garden gate: an optional walk through our photos -->
   <section id="garden" class="velvet" data-sc-drift="#0e1912" aria-labelledby="gate-title">
     <div class="gate">
-      <a class="gate__arch rise" data-silver="arch" data-v href="garden.html" aria-label="Walk through our garden / Recorre nuestro jardín">
+      <a class="gate__arch rise" data-v href="garden.html" aria-label="Walk through our garden / Recorre nuestro jardín">
         <span class="gate__view" aria-hidden="true">
           <img class="gate__peek" src="assets/garden-peek.webp" alt="" width="640" height="674" loading="lazy" decoding="async">
         </span>
+        <svg class="gate__frame" viewBox="0 0 300 420" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="gf-paint" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b2b29"/><stop offset=".45" stop-color="#121211"/><stop offset="1" stop-color="#060606"/></linearGradient>
+            <linearGradient id="gf-glass" x1="0" y1="0" x2="1" y2="1"><stop offset=".18" stop-color="#fff" stop-opacity="0"/><stop offset=".32" stop-color="#fff" stop-opacity=".09"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".58" stop-color="#fff" stop-opacity=".05"/><stop offset=".64" stop-color="#fff" stop-opacity="0"/></linearGradient>
+            <filter id="gf-cast" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="1.5" dy="2.5" stdDeviation="1.8" flood-color="#000" flood-opacity=".55"/></filter>
+          </defs>
+          <path d="M16 382V150a134 134 0 0 1 268 0v232z" fill="url(#gf-glass)"/>
+          <g filter="url(#gf-cast)">
+            <g fill="none" stroke="#0d0d0c" stroke-width="5">
+              <path d="M150 16v366M16 150h268M16 266h268M106 150a44 44 0 0 1 88 0M188.1 128 268.7 81.5M172 111.9 218.5 31.4M128 111.9 81.5 31.4M111.9 128 31.3 81.5"/>
+            </g>
+            <g fill="none" stroke="rgba(255,255,255,.09)" stroke-width="1">
+              <path d="M148.5 16v366M16 148.5h268M16 264.5h268M105 149a45 45 0 0 1 90 0"/>
+            </g>
+            <path d="M0 398V150a150 150 0 0 1 300 0v248zM16 382V150a134 134 0 0 1 268 0v232z" fill="url(#gf-paint)" fill-rule="evenodd"/>
+          </g>
+          <path d="M16 382V150a134 134 0 0 1 268 0v232" fill="none" stroke="rgba(255,255,255,.12)" stroke-width="1.2"/>
+          <path d="M1 397V150a149 149 0 0 1 298 0" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="1"/>
+          <rect x="-12" y="393" width="324" height="14" rx="2" fill="url(#gf-paint)"/>
+          <rect x="-12" y="393" width="324" height="1.2" fill="rgba(255,255,255,.14)"/>
+          <rect x="-6" y="407" width="312" height="7" fill="#0a0a09"/>
+        </svg>
       </a>
       <div class="gate__copy">
         <p class="caps"><span lang="en">Our gallery</span><span lang="es">Nuestra galería</span></p>
@@ -695,5 +733,6 @@
 <script src="site.js"></script>
 <script src="bell.js"></script>
 <script src="still.js"></script>
+<script src="peek.js"></script>
 </body>
 </html>

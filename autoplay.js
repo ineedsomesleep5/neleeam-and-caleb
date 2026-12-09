@@ -20,6 +20,9 @@
   const target = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
   if (target) return;
 
+  // inside the gate on the invitation page it waits, just inside the garden, until the guest steps in
+  const EMBED = !!window.GARDEN_WINDOW;
+  const inWin = () => EMBED && root.classList.contains('is-window');
   try { history.scrollRestoration = 'manual'; } catch (e) {}
   const go = (y) => { lastSet = y; jump(y); };
 
@@ -81,7 +84,7 @@
   addEventListener('touchend', () => { touching = false; lastInput = now(); }, { passive: true });
   addEventListener('touchcancel', () => { touching = false; lastInput = now(); }, { passive: true });
   addEventListener('scroll', () => { if (Math.abs(scrollY - lastSet) > 2) pause(); }, { passive: true });
-  addEventListener('resize', () => { layout(); if (playing) t = tAt(scrollY); });
+  addEventListener('resize', () => { layout(); if (inWin()) go(yAt(t = keys[1][0])); else if (playing) t = tAt(scrollY); });
 
   // ---- the two buttons in the top bar ----
   const startRewind = () => {
@@ -116,7 +119,7 @@
     requestAnimationFrame(tick);
     const dt = Math.min(0.2, (ms - (prev || ms)) / 1000); prev = ms; // a slow frame should not slow the walk
     showState();
-    if (!started || document.hidden) return;
+    if (!started || document.hidden || inWin()) return;
     if (rewind) { // gliding back up to the invitation
       const u = Math.min(1, (now() - rewind.start) / rewind.dur), e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
       go(Math.round(rewind.from * (1 - e)));
@@ -142,8 +145,15 @@
     if (t >= keys[keys.length - 1][0]) playing = false;
   }
 
+  if (EMBED) {
+    // stepped in: the walk carries on by itself once the window has grown to the screen
+    document.addEventListener('garden:enter', () => { held = false; rewind = null; playing = false; speed = 0; t = tAt(scrollY); lastInput = now() - 2300; });
+    document.addEventListener('garden:leave', () => { playing = false; speed = 0; rewind = null; });
+    document.addEventListener('garden:rest', () => { layout(); go(yAt(t = keys[1][0])); lastInput = now(); });
+  }
   function start() {
     layout();
+    if (EMBED) { go(yAt(t = keys[1][0])); lastInput = now(); started = true; requestAnimationFrame(tick); return; }
     go(0);
     t = 0; lastInput = 0;
     setTimeout(() => { started = true; if (scrollY < 4) { playing = true; speed = 0; } }, 1000);
