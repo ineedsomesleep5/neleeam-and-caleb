@@ -14,7 +14,7 @@
   const glideTop = () => { try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { jump(0); } };
   if (topBtn) topBtn.addEventListener('click', glideTop); // replaced below when the page plays itself
 
-  if (!env || !gal) return;
+  if (!gal) return;
   if (matchMedia('(prefers-reduced-motion: reduce)').matches || gal.classList.contains('walk--flat')) return;
   // a link to a part of the page goes straight there
   const target = location.hash.length > 1 && document.getElementById(decodeURIComponent(location.hash.slice(1)));
@@ -28,10 +28,13 @@
   function layout() {
     const ih = innerHeight;
     // the garden starts on the invitation's last screen, where the card is done
-    const e0 = env.offsetTop, g0 = gal.offsetTop, span = gal.offsetHeight - ih;
+    const g0 = gal.offsetTop, span = gal.offsetHeight - ih;
     const at = (f) => g0 + span * f;
     gate = g0;
-    const pts = [[0, 0], [5.4, e0 + (g0 - e0) * .78], [7.6, g0], [10.4, at(.09)], [25, at(.66)], [28.4, at(.8)], [32, at(.84)], [35.6, at(.94)], [37, at(1)]];
+    // with the envelope first, the walk follows it; on the garden page it starts at the door
+    const pts = env
+      ? [[0, 0], [5.4, env.offsetTop + (g0 - env.offsetTop) * .78], [7.6, g0], [10.4, at(.09)], [25, at(.66)], [28.4, at(.8)], [32, at(.84)], [35.6, at(.94)], [37, at(1)]]
+      : [[0, 0], [3.4, at(.09)], [18, at(.66)], [21.4, at(.8)], [25, at(.84)], [28.6, at(.94)], [30, at(1)]];
     keys = pts;
     // smooth, never-backwards curve through the keys (monotone cubic)
     const d = pts.slice(1).map((p, i) => (p[1] - pts[i][1]) / (p[0] - pts[i][0]));

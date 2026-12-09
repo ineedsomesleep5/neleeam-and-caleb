@@ -184,7 +184,7 @@ function setup() {
     const dpr = Math.min(devicePixelRatio || 1, isTouch ? 1.5 : 2);
     renderer.setPixelRatio(dpr);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.22;
+    renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = .86;
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate = false;
     host.appendChild(renderer.domElement);
     const aniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
@@ -406,38 +406,38 @@ function setup() {
     const dotC = softC([[0, 'rgba(255,246,214,1)'], [.4, 'rgba(255,240,200,.6)'], [1, 'rgba(255,240,200,0)']], 64, 64);
 
     // ---- sky, haze and the late-afternoon sun ----
-    const hazeC = new THREE.Color('#f3d2a2'); // golden-hour haze
+    const hazeC = new THREE.Color('#2b2a1d'); // dusk haze, dark and moody
     const scene = new THREE.Scene();
     const sunDir = new V3(.55, .5, -.85).normalize(); // a low golden-hour sun, ahead and to the right
     scene.background = hazeC;
-    scene.fog = new THREE.Fog(hazeC, 14, 72);
+    scene.fog = new THREE.Fog(hazeC, 10, 58);
     const sky = new THREE.Mesh(new THREE.SphereGeometry(100, 32, 16), new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false,
       vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
       fragmentShader: `varying vec3 vP;
         void main(){
           float h = clamp(vP.y, 0.0, 1.0);
-          vec3 hor = vec3(0.992, 0.808, 0.596), mid = vec3(0.976, 0.855, 0.706), top = vec3(0.800, 0.812, 0.835);
+          vec3 hor = vec3(0.420, 0.300, 0.190), mid = vec3(0.190, 0.170, 0.135), top = vec3(0.060, 0.075, 0.085);
           vec3 c = mix(hor, mid, smoothstep(0.0, 0.18, h));
           c = mix(c, top, smoothstep(0.18, 0.75, h));
           vec3 sd = normalize(vec3(0.55, 0.5, -0.85));
           float s = max(dot(normalize(vP), sd), 0.0);
-          c += vec3(1.0, 0.78, 0.48) * (pow(s, 4.0) * 0.3 + pow(s, 60.0) * 0.6);
+          c += vec3(1.0, 0.62, 0.32) * (pow(s, 4.0) * 0.16 + pow(s, 60.0) * 0.45);
           gl_FragColor = vec4(c, 1.0);
         }`,
     }));
     sky.renderOrder = -10;
     scene.add(sky);
-    scene.add(new THREE.HemisphereLight('#ffe6c4', '#6a5f34', HQ ? 1.0 : 1.55));
+    scene.add(new THREE.HemisphereLight('#b9a681', '#24230f', HQ ? .45 : .62));
     if (HQ) { // the warm sky and the grass below light the garden from every side
       const pm = new THREE.PMREMGenerator(renderer), es = new THREE.Scene();
       es.add(new THREE.Mesh(sky.geometry, sky.material));
       es.add(new THREE.Mesh(new THREE.SphereGeometry(90, 24, 8, 0, Math.PI * 2, Math.PI * .5, Math.PI * .5), new THREE.MeshBasicMaterial({ color: '#6b6334', side: THREE.BackSide })));
-      scene.environment = pm.fromScene(es, .02, .1, 250).texture; scene.environmentIntensity = .6;
+      scene.environment = pm.fromScene(es, .02, .1, 250).texture; scene.environmentIntensity = .35;
       pm.dispose();
     }
-    const sun = new THREE.DirectionalLight('#ffb867', 4.6);
-    const glow = new THREE.DirectionalLight('#ffcf9a', .55); glow.position.set(-.5, .6, 1); scene.add(glow); // warm bounce on the faces turned away from the sun
+    const sun = new THREE.DirectionalLight('#ff9a52', 2.6);
+    const glow = new THREE.DirectionalLight('#ffcf9a', .3); glow.position.set(-.5, .6, 1); scene.add(glow); // warm bounce on the faces turned away from the sun
     sun.castShadow = true;
     {
       const sz = isTouch ? 2048 : Math.min(4096, renderer.capabilities.maxTextureSize);
@@ -961,7 +961,7 @@ function setup() {
       scene.add(p); return p;
     })();
 
-    // ---- the back wall: the tones of the day and our note, side by side ----
+    // ---- the back wall: the goodbye card, traced from the page ----
     let PW = 4, PH = 3, PY = 2.3, plc, plx, plTex, plaque = null, tall = null;
     const swatches = [...sec.querySelectorAll('.walk__tones .sw')].map((el) => ({ c: el.style.background, el }));
     const wrap = (x, text, w) => {
@@ -1011,6 +1011,11 @@ function setup() {
         x.strokeStyle = getComputedStyle(ul).borderTopColor; x.lineWidth = 1;
         x.beginPath(); x.moveTo(r.x, r.y + .5); x.lineTo(r.x + r.w, r.y + .5); x.stroke();
       }
+      // buttons, as pills of their own colour
+      for (const el of endBox.querySelectorAll('.btn')) {
+        const r = P(el.getBoundingClientRect()); if (!r.w) continue;
+        x.fillStyle = getComputedStyle(el).backgroundColor; x.beginPath(); x.roundRect(r.x, r.y, r.w, r.h, r.h / 2); x.fill();
+      }
       // every word, where the page put it
       const walker = document.createTreeWalker(endBox, NodeFilter.SHOW_TEXT), range = document.createRange();
       x.textAlign = 'left'; x.textBaseline = 'alphabetic';
@@ -1020,7 +1025,7 @@ function setup() {
         x.font = `${cs.fontStyle} ${cs.fontVariantCaps === 'small-caps' ? 'small-caps ' : ''}${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
         x.fillStyle = cs.color; x.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
         const lsNative = 'letterSpacing' in x, lsPx = parseFloat(cs.letterSpacing) || 0;
-        const under = !!el.closest('a'), tf = cs.textTransform;
+        const under = !!el.closest('a') && !el.closest('.btn'), tf = cs.textTransform;
         for (const m of n.data.matchAll(/\S+/g)) {
           range.setStart(n, m.index); range.setEnd(n, m.index + m[0].length);
           const rr = range.getClientRects()[0]; if (!rr || !rr.width) continue;
@@ -1088,7 +1093,7 @@ function setup() {
       plTex.needsUpdate = true;
     };
     const boardShape = () => {
-      if (endBox.offsetWidth > 200) return { w: endBox.offsetWidth, h: endBox.offsetHeight, wide: true };
+      if (endBox.offsetWidth > 40) return { w: endBox.offsetWidth, h: endBox.offsetHeight, wide: true };
       return { w: BW, h: BH, wide: false };
     };
     function hangPlaque(shape) {

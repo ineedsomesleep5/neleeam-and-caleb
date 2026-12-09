@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Places to stay · Neleeam &amp; Caleb</title>
+<meta name="claude:search" content="A bilingual wedding invitation website in dark, moody green velvet and ornate silver: a silver doorbell at the chapel that slides a reminder card out through its letter slot and into a silver frame, a still-coming check-in that guests answer, a band of engagement Polaroids sliding past, a countdown on a silver plaque, the day on lace-edged cards, photos in oval silver frames, attire colours set like jewels, a registry on silver plaques, and an optional walk-through 3D garden of their photos at the end.">
+<meta name="description" content="Places to stay for the wedding weekend of Neleeam and Caleb, March 12–14, 2027: hotels and homes near Prairie Chapel and in Killeen.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><ellipse cx='16' cy='16' rx='12' ry='15' fill='%231d3227'/><text x='16' y='20' font-size='10' text-anchor='middle' fill='%23dfe2e4' font-family='Georgia'>N%26C</text></svg>">
+<link rel="stylesheet" href="scrollcraft.css">
+<style>
+  /* VOICE: tender, formal, a little playful.
+     IDEA: a silver doorbell at the chapel; ring it and the invitation comes out, onto green velvet and old silver.
+     PICTURE: hand-drawn silver frames and plaques (silver.js), lace-edged cards, a photo of the venue (assets/venue.webp).
+     COLOUR + TYPE: green velvet, polished silver, ivory paper, their wine and olive; Pinyon Script with Cormorant small caps.
+     LAYOUT: the doorbell, the invitation in silver, a band of photos, the countdown and the day,
+     frames of us, the tones of the day, the registry on silver, then the garden gate. */
+  @font-face { font-family: "Pinyon Script"; src: url(fonts/pinyon.woff2) format("woff2"); font-display: swap; }
+  @font-face { font-family: "Cormorant Garamond"; src: url(fonts/cg-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+  @font-face { font-family: "Cormorant Garamond"; src: url(fonts/cg-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+  @font-face { font-family: "Cormorant Garamond"; src: url(fonts/cg-600-normal.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+  @font-face { font-family: "Cormorant Garamond"; src: url(fonts/cg-500-italic.woff2) format("woff2"); font-weight: 500; font-style: italic; font-display: swap; }
+
+  :root {
+    --sc-canvas: #fffaf4; --sc-surface: #f4ebdd; --sc-ink: #322f14; --sc-ink-soft: #5f5b3c; --sc-accent: #6e1a26; --sc-accent-ink: #fffaf4;
+    --sc-font-display: "Cormorant Garamond", Georgia, serif; --sc-font-text: "Cormorant Garamond", Georgia, serif;
+    --olive: #7f7a45; --olive-deep: #5d5a30; --cream: #efe6d4; --ivory: #fffaf4; --wine: #6e1a26;
+    --velvet: #0e1912; --velvet-2: #16251b; --umber: #14110c; --silver: #dfe2e5; --silver-dim: #aeb4b9; --engrave: #3a4045;
+    --script: "Pinyon Script", "Snell Roundhand", cursive;
+    /* crushed velvet: a fine nap, a slow mottle, a soft light from above */
+    --nap: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    --mottle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='900' preserveAspectRatio='none'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0033333 .0066667' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .75  0 0 0 0 .9  0 0 0 0 .8  .42 0 0 0 -.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
+    --paper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4  0 0 0 0 .34  0 0 0 0 .22  0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+  }
+  html { background: var(--velvet); }
+  body { font-size: 1.18rem; line-height: 1.6; color: var(--sc-ink); background: var(--velvet); }
+  body[data-lang="en"] [lang="es"], body[data-lang="es"] [lang="en"]:not(html) { display: none !important; }
+  .caps { font-variant: small-caps; letter-spacing: .14em; text-transform: lowercase; font-weight: 500; }
+  .script { font-family: var(--script); font-weight: 400; letter-spacing: 0; line-height: 1.1; }
+  .vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  :focus-visible { outline: 2px solid #e8d9b5; outline-offset: 3px; }
+  img { max-width: 100%; }
+  main { overflow-x: clip; }
+
+  .velvet { position: relative; color: var(--silver); isolation: isolate;
+    background-color: var(--velvet);
+    background-image: var(--nap), var(--mottle),
+      radial-gradient(120% 70% at 50% 0%, rgba(150,170,120,.09), transparent 60%),
+      radial-gradient(140% 90% at 50% 110%, rgba(0,0,0,.62), transparent 65%);
+    background-size: 260px 260px, 100% 100%, 100% 100%, 100% 100%; background-repeat: repeat, no-repeat, no-repeat, no-repeat; }
+  .paperbg, .band .sc-stage { --sc-ink: #ebe3d0; --sc-ink-soft: #b5ae98; --wine: #d99aa6; }
+  .band .sc-stage { color: var(--sc-ink); }
+  .paperbg { position: relative; color: var(--sc-ink); isolation: isolate;
+    background-color: var(--umber);
+    background-image: var(--nap), radial-gradient(90% 60% at 50% 30%, rgba(236,196,130,.075), transparent 70%), radial-gradient(140% 90% at 50% 115%, rgba(0,0,0,.55), transparent 65%), linear-gradient(#17140e, #100e0a);
+    background-size: 260px 260px, 100% 100%, 100% 100%, 100% 100%; }
+  /* light things kept light in the dark (cards, Polaroids): their own ink stays dark */
+  .paperbg [data-silver="lace"], .frame { --sc-ink: #322f14; --sc-ink-soft: #5f5b3c; --wine: #6e1a26; }
+  /* a soft vignette over the whole page, like a dim room */
+  body::after { content: ""; position: fixed; inset: 0; z-index: 50; pointer-events: none;
+    background: radial-gradient(130% 100% at 50% 45%, transparent 55%, rgba(4,6,4,.42) 100%); }
+
+  /* the silver: frames drawn by silver.js, with a sheen swept across by scroll (--v) */
+  [data-silver] { position: relative; }
+  .silver__img { filter: brightness(.88) contrast(1.04); }
+  .silver__img, .silver__sheen { position: absolute; pointer-events: none; max-width: none; z-index: 0; user-select: none; }
+  .silver__sheen { -webkit-mask-size: 100% 100%; mask-size: 100% 100%; mix-blend-mode: soft-light; opacity: .95;
+    background: linear-gradient(100deg, transparent 38%, rgba(255,255,255,.95) 48%, rgba(255,255,255,1) 50%, rgba(255,255,255,.95) 52%, transparent 62%) no-repeat;
+    background-size: 260% 100%; background-position: calc(140% - var(--v, .5) * 190%) 0; }
+  :where([data-silver]) > :where(:not(.silver__img, .silver__sheen)) { position: relative; z-index: 1; }
+  .engraved { color: var(--engrave); text-shadow: 0 1px 0 rgba(255,255,255,.75), 0 -1px 0 rgba(0,0,0,.18); }
+
+  /* the bar */
+  .bar { position: fixed; inset: 0 0 auto; z-index: 60; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+         padding: .65rem var(--sc-gutter); background: rgba(12,20,15,.8); -webkit-backdrop-filter: blur(10px) saturate(1.2); backdrop-filter: blur(10px) saturate(1.2);
+         border-bottom: 1px solid rgba(223,226,229,.18); color: var(--silver); }
+  .mono { font: 500 1.25rem/1 var(--sc-font-display); color: var(--silver); text-decoration: none; letter-spacing: .06em; }
+  .mono i { font-family: var(--script); font-style: normal; color: #c9ced2; padding: 0 .1em; }
+  .nav { display: flex; gap: clamp(.8rem, 2.4vw, 2rem); align-items: center; }
+  .nav a { color: #cfd4d8; text-decoration: none; font-size: 1.05rem; }
+  .nav a:hover { color: #fff; }
+  .nav a.nav__still { padding: .35rem .8rem; border: 1px solid rgba(207,212,216,.55); border-radius: 999px; }
+  .nav a.nav__still:hover { background: rgba(255,255,255,.1); }
+  .ctl__b { all: unset; box-sizing: border-box; cursor: pointer; display: grid; place-items: center; width: 2.15rem; height: 2.15rem; border-radius: 50%;
+            border: 1px solid rgba(223,226,229,.35); color: #cfd4d8; transition: background .2s, color .2s; -webkit-tap-highlight-color: transparent; }
+  .ctl__b svg { width: 1.05rem; height: 1.05rem; }
+  .ctl__b:hover { color: #fff; background: rgba(223,226,229,.1); }
+  .lang { display: flex; border: 1px solid rgba(223,226,229,.35); border-radius: 999px; overflow: hidden; }
+  .lang button { all: unset; cursor: pointer; font: 600 .78rem/1 var(--sc-font-text); letter-spacing: .1em; padding: .55rem .75rem; color: #cfd4d8; min-height: 1rem; }
+  .lang button[aria-pressed="true"] { background: linear-gradient(#eef0f2, #b9bec3); color: #1d2a22; }
+  @media (max-width: 760px) { .nav a.hide-sm { display: none; } }
+  @media (max-width: 420px) { .nav { gap: .7rem; } .ctl__b { width: 2rem; height: 2rem; } .lang button { padding: .5rem .6rem; } }
+
+  /* 1 · the doorbell: a silver plate with a letter slot, set over the chapel. Ringing it (or scrolling)
+     slides one card out through the slot; the card then floats to the middle, the chapel gives way to
+     velvet, and the silver frame closes around it: the card becomes the invitation. bell.js moves it. */
+  #bell-act .sc-stage { background: #1d2418; overflow: hidden; }
+  .bell__scene { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 53% 60%; filter: brightness(.86) saturate(.92); transform: scale(calc(1.04 + var(--z, 0) * .06)); }
+  .bell__shade { position: absolute; inset: 0; background: radial-gradient(60% 55% at 50% 52%, rgba(10,14,8,0) 40%, rgba(8,12,6,.28)); pointer-events: none; }
+  .bell__veil { position: absolute; inset: 0; opacity: var(--f, 0); pointer-events: none; z-index: 4; }
+  .bell { --w: min(330px, 70vw, 40vh); position: absolute; left: 50%; top: 53%; width: var(--w); height: calc(var(--w) * 1.5); translate: -50% -50%; z-index: 2; filter: brightness(.9) contrast(1.04) drop-shadow(0 28px 44px rgba(0,0,0,.6));
+    opacity: calc(1 - var(--z, 0) * 1.6); scale: calc(1 - var(--z, 0) * .06); }
+  .bell__plate { position: absolute; inset: 0; filter: drop-shadow(0 26px 30px rgba(0,0,0,.5)); }
+  .bell__face { position: absolute; inset: 0; }
+  .bell__slot { position: absolute; left: 21%; right: 21%; top: 20%; height: calc(var(--w) * .07); border-radius: 999px;
+    background: linear-gradient(#0d0f10, #2b2f31 70%, #44494c); box-shadow: 0 0 0 2px #c9ced2, 0 0 0 3.5px #7d8489, 0 2px 0 3px rgba(255,255,255,.6), inset 0 3px 5px rgba(0,0,0,.8); }
+  .bell__names { position: absolute; left: 0; right: 0; top: 31%; margin: 0; text-align: center; font-size: calc(var(--w) * .05); letter-spacing: .2em; }
+  .bell__ring { position: absolute; left: 0; right: 0; top: 40%; margin: 0; text-align: center; font-family: var(--script); font-size: calc(var(--w) * .15); line-height: 1.05; }
+  .bell__ring span { display: block; }
+  .bell__btn { all: unset; box-sizing: border-box; cursor: pointer; position: absolute; left: 50%; top: 71%; width: calc(var(--w) * .2); aspect-ratio: 1; translate: -50% 0; border-radius: 50%;
+    background: radial-gradient(circle at 38% 32%, #ffffff 0%, #e3e6e9 22%, #a9afb4 55%, #6c7277 85%, #4a4f53 100%);
+    box-shadow: 0 0 0 3px #babfc3, 0 0 0 5px #6b7176, 0 6px 10px rgba(0,0,0,.45), inset 0 -3px 6px rgba(0,0,0,.35); transition: transform .12s, box-shadow .12s; -webkit-tap-highlight-color: transparent; }
+  .bell__btn span { position: absolute; inset: 26%; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #f6f7f8, #bfc4c8 55%, #80868b);
+    box-shadow: inset 0 2px 3px rgba(0,0,0,.35), 0 1px 0 rgba(255,255,255,.7); }
+  .bell__btn:hover { box-shadow: 0 0 0 3px #d6dadd, 0 0 0 5px #6b7176, 0 6px 10px rgba(0,0,0,.45), 0 0 26px 6px rgba(255,236,190,.45), inset 0 -3px 6px rgba(0,0,0,.35); }
+  .bell__btn:active, .bell__btn.is-rung { transform: scale(.93); box-shadow: 0 0 0 3px #babfc3, 0 0 0 5px #6b7176, 0 2px 4px rgba(0,0,0,.45), inset 0 3px 7px rgba(0,0,0,.5); }
+  .bell__btn:focus-visible { outline: 2px solid #f3e6c8; outline-offset: 8px; }
+  .bell__btn::after { content: ""; position: absolute; inset: -14px; border-radius: 50%; border: 1px solid rgba(255,244,214,.8); opacity: 0; animation: ring 2.6s ease-out 1.2s infinite; }
+  #bell-act.is-open .bell__btn::after { animation: none; }
+  @keyframes ring { 0% { opacity: .9; transform: scale(.8); } 70%, 100% { opacity: 0; transform: scale(1.5); } }
+  .bell__hint { position: absolute; left: 0; right: 0; bottom: clamp(1.2rem, 5vh, 3rem); margin: 0; text-align: center; color: #f3e9d6; z-index: 3;
+    text-shadow: 0 1px 6px rgba(0,0,0,.6); opacity: calc(1 - var(--a, 0) * 3); font-size: 1.05rem; pointer-events: none; }
+  /* the card that comes out, laid out at its final size and moved by bell.js */
+  .inv { position: absolute; left: 50%; top: calc(50% + 1.6rem); width: min(480px, 76vw, 50vh); aspect-ratio: 4 / 5.3; margin: 0; translate: -50% -50%;
+    z-index: 5; transform-origin: 50% 50%; will-change: transform; }
+  .inv > .silver__img, .inv > .silver__sheen { opacity: var(--fr, 0); }
+  .inv__card { position: absolute; inset: calc(var(--band, 30px) - 2px); display: grid; place-content: center; text-align: center; gap: .15rem; --B: calc(var(--band, 30px) - 2px); --R: calc(var(--band, 30px) * 2.5 - 2px);
+    -webkit-mask: radial-gradient(circle var(--R) at calc(var(--B) * -1) calc(var(--B) * -1), #0000 calc(100% - .5px), #000 100%) left top / 51% 51% no-repeat,
+      radial-gradient(circle var(--R) at calc(100% + var(--B)) calc(var(--B) * -1), #0000 calc(100% - .5px), #000 100%) right top / 51% 51% no-repeat,
+      radial-gradient(circle var(--R) at calc(var(--B) * -1) calc(100% + var(--B)), #0000 calc(100% - .5px), #000 100%) left bottom / 51% 51% no-repeat,
+      radial-gradient(circle var(--R) at calc(100% + var(--B)) calc(100% + var(--B)), #0000 calc(100% - .5px), #000 100%) right bottom / 51% 51% no-repeat;
+    mask: radial-gradient(circle var(--R) at calc(var(--B) * -1) calc(var(--B) * -1), #0000 calc(100% - .5px), #000 100%) left top / 51% 51% no-repeat,
+      radial-gradient(circle var(--R) at calc(100% + var(--B)) calc(var(--B) * -1), #0000 calc(100% - .5px), #000 100%) right top / 51% 51% no-repeat,
+      radial-gradient(circle var(--R) at calc(var(--B) * -1) calc(100% + var(--B)), #0000 calc(100% - .5px), #000 100%) left bottom / 51% 51% no-repeat,
+      radial-gradient(circle var(--R) at calc(100% + var(--B)) calc(100% + var(--B)), #0000 calc(100% - .5px), #000 100%) right bottom / 51% 51% no-repeat;
+    padding: clamp(.8rem, 4%, 2rem); background: #fbf6ec var(--paper); color: var(--sc-ink);
+    box-shadow: inset 0 0 40px rgba(120,100,60,.18), 0 calc((1 - var(--fr, 0)) * 14px) calc((1 - var(--fr, 0)) * 30px) rgba(0,0,0,calc((1 - var(--fr, 0)) * .45));
+    clip-path: inset(0 0 var(--cut, 0%) 0); }
+  .inv__card .caps { margin: 0; font-size: clamp(.78rem, .66rem + .45vw, 1rem); color: var(--sc-ink-soft); }
+  .inv__card .names { white-space: nowrap; font-family: var(--script); font-weight: 400; font-size: clamp(2.3rem, 1.3rem + 3.8vw, 3.3rem); line-height: 1.05; margin: .2em 0 .15em; color: var(--sc-ink); }
+  .inv__card .req { margin: 0 auto; max-width: 30ch; text-wrap: balance; font-size: clamp(.98rem, .85rem + .5vw, 1.2rem); font-style: italic; }
+  .inv__card .flour { margin: .7rem auto; }
+  .inv__card .date { margin: 0; font: 500 clamp(1.25rem, 1rem + 1.1vw, 1.8rem)/1.15 var(--sc-font-display); letter-spacing: .04em; }
+  .inv__card .date b { display: block; font-weight: 600; color: var(--wine); font-size: .7em; letter-spacing: .22em; font-variant: small-caps; text-transform: lowercase; }
+  .inv__card .time, .inv__card .place { margin: .15rem 0 0; font-size: clamp(.95rem, .85rem + .4vw, 1.15rem); }
+  .inv__card .attire { margin-top: .6rem; color: var(--wine); }
+  .inv__card .btn { justify-self: center; margin-top: .9rem; pointer-events: auto; }
+  @media (max-width: 760px) { .inv { width: min(400px, 76vw, 45vh); aspect-ratio: 4 / 6.4; } .inv__card { padding: .5rem; } .inv__card .names { font-size: 2.05rem; } .inv__card .time, .inv__card .place { font-size: .92rem; } .inv__card .btn { white-space: nowrap; font-size: .8rem; padding-left: 1.1rem; padding-right: 1.1rem; } .inv__card .flour { margin: .45rem auto; } }
+
+
+  /* scroll-linked helpers: --v runs 0 -> 1 as an element crosses the screen (site.js) */
+  .rise { --k: clamp(0, (var(--v, 1) - .04) * 3.2, 1); opacity: calc(.15 + var(--k) * .85);
+          transform: translate3d(0, calc((1 - var(--k)) * 70px), 0) rotate(calc((1 - var(--k)) * var(--tw, 0deg))) scale(calc(.94 + var(--k) * .06)); }
+  .drift { transform: translate3d(0, calc((.5 - var(--v, .5)) * var(--dy, 80px)), 0); }
+  @media (prefers-reduced-motion: reduce) { .rise, .drift { opacity: 1; transform: none; } .silver__sheen { background-position: 50% 0; } }
+  /* phones: the silver keeps its shine but the light does not sweep, to keep scrolling smooth */
+  @media (pointer: coarse) { .silver__sheen { display: none; } }
+
+  .flour { width: min(180px, 46%); margin: .9rem auto; display: block; color: #8d8f7a; }
+
+  /* 3 · a band of photos sliding by, their names over it */
+  .band .sc-stage { background: var(--umber) var(--nap); background-image: var(--nap), radial-gradient(90% 70% at 40% 40%, rgba(236,196,130,.07), transparent 70%), linear-gradient(#17140e, #0f0d09); background-size: 260px 260px, 100% 100%, 100% 100%; overflow: hidden; }
+  .band__rail { display: flex; align-items: center; gap: clamp(.8rem, 1.6vw, 1.4rem); height: 100%; padding-inline: 8vw 30vw; width: max-content; }
+  .band__lead { width: min(24rem, 74vw); flex: none; margin-right: 4vw; }
+  .band__lead h2 { font-family: var(--script); font-weight: 400; font-size: clamp(3rem, 2rem + 3vw, 4.6rem); line-height: 1.05; margin: 0 0 .3em; }
+  .band__lead p { color: var(--sc-ink-soft); margin: 0; }
+  /* the original Polaroids, as on the first page */
+  .band__rail { --gap: clamp(1.4rem, 3vw, 2.6rem); gap: var(--gap); padding-bottom: clamp(6rem, 17vh, 10rem); }
+  .frame { flex: none; margin: 0; background: #f1eadb; padding: 12px 12px 44px; box-shadow: 0 26px 50px -20px rgba(0,0,0,.8), 0 0 60px rgba(236,196,130,.05); }
+  .frame img { display: block; height: min(50vh, 480px); width: auto; aspect-ratio: 5 / 7; object-fit: cover; }
+  .frame figcaption { font-family: var(--script); font-size: 1.6rem; text-align: center; margin-top: .4rem; color: var(--sc-ink-soft); }
+  .frame:nth-of-type(odd) { rotate: -1.6deg; } .frame:nth-of-type(even) { rotate: 1.4deg; translate: 0 3vh; }
+  .band__name { position: absolute; z-index: 3; left: 0; right: 0; bottom: calc(clamp(1.2rem, 6vh, 3rem) + 1.6rem); text-align: center; pointer-events: none; margin: 0;
+    font-family: var(--script); font-size: clamp(3rem, 1.6rem + 5.4vw, 7rem); line-height: 1; color: var(--wine);
+    text-shadow: 0 2px 20px rgba(0,0,0,.6); opacity: calc(min(1, var(--sc-p, 0) * 6) * .92); }
+  .band__date { position: absolute; z-index: 3; left: 0; right: 0; bottom: clamp(1.2rem, 6vh, 3rem); text-align: center; color: var(--sc-ink-soft); margin: 0; }
+  @media (max-width: 760px) { .frame img { height: 42vh; } .frame { padding: 9px 9px 36px; } .frame figcaption { font-size: 1.35rem; } }
+
+  /* 4 · the countdown and the day */
+  .day { padding: clamp(5rem, 13vh, 8rem) var(--sc-gutter) clamp(5rem, 13vh, 8rem); text-align: center; }
+  .day__head .caps { margin: 0; color: var(--silver-dim); }
+  .day__head h2 { font-family: var(--script); font-weight: 400; font-size: clamp(3rem, 2rem + 3.4vw, 5rem); line-height: 1.05; margin: .1em 0 0; color: #eef0f2;
+    text-shadow: 0 2px 18px rgba(0,0,0,.35); }
+  .count { width: min(760px, 88vw); aspect-ratio: 760 / 230; margin: clamp(3rem, 9vh, 5rem) auto clamp(4rem, 11vh, 6rem); display: grid; place-items: center; }
+  .count__row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: calc(100% - var(--band, 40px) * 2.4); }
+  .count__u { display: grid; justify-items: center; }
+  .count__u + .count__u { border-left: 1px solid rgba(58,64,69,.25); box-shadow: -1px 0 0 rgba(255,255,255,.6); }
+  .count__n { font: 500 clamp(2.2rem, 1.2rem + 4vw, 4.4rem)/1 var(--sc-font-display); font-variant-numeric: lining-nums tabular-nums; letter-spacing: .02em; }
+  .count__l { font-size: clamp(.78rem, .66rem + .4vw, 1rem); margin-top: .25rem; }
+  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.2rem, 3vw, 2.6rem); width: min(860px, 100%); margin: 0 auto; }
+  .card { min-height: clamp(230px, 30vw, 300px); }
+  .card__in { position: absolute; inset: var(--band, 30px); display: grid; align-content: center; justify-items: center; gap: .35rem; padding: .6rem; color: var(--sc-ink); }
+  .card .caps { margin: 0; color: var(--wine); font-size: 1rem; }
+  /* 4½ · still coming? */
+  .still { padding: clamp(5rem, 12vh, 8rem) var(--sc-gutter); display: grid; justify-items: center; gap: clamp(2rem, 5vh, 3rem); }
+  .still__head { text-align: center; max-width: 38rem; }
+  .still__off p { margin: 0 0 .8rem; font-size: 1.12rem; } .still__off .still__nums { margin: 0; } .still__off a { color: var(--wine); font-weight: 600; }
+  .still__head .caps { margin: 0; color: var(--silver-dim); }
+  .still__head h2 { font-family: var(--script); font-weight: 400; font-size: clamp(2.8rem, 1.9rem + 3vw, 4.4rem); line-height: 1.05; margin: .1em 0 .3em; color: #eef0f2; text-shadow: 0 2px 18px rgba(0,0,0,.35); }
+  .still__head p:last-child { margin: 0; color: #d9dde0; }
+  /* the form: a plain cream card with a fine inner rule, ruled lines to write on and two pills to choose from */
+  .still__card { --sc-ink: #322f14; --sc-ink-soft: #6a6545; --wine: #6e1a26; position: relative; width: min(520px, 100%); margin: 0; color: var(--sc-ink);
+    background: #f4eee1 var(--paper); border-radius: 16px; padding: clamp(2rem, 6vw, 3rem) clamp(1.5rem, 6vw, 3rem) clamp(1.6rem, 5vw, 2.4rem);
+    box-shadow: 0 34px 70px -30px rgba(0,0,0,.85), inset 0 0 50px rgba(120,100,60,.14); }
+  .still__card::before { content: ""; position: absolute; inset: 9px; border: 1px solid rgba(110,100,60,.32); border-radius: 10px; pointer-events: none; }
+  .still__card .card__in { position: relative; inset: auto; padding: 0; display: block; text-align: center; }
+  .still__ask { display: grid; gap: .35rem; }
+  .still__card [hidden] { display: none !important; }
+  .still__label { font-variant: small-caps; text-transform: lowercase; letter-spacing: .14em; color: var(--sc-ink-soft); font-size: .98rem; padding: 0; justify-self: center; }
+  .still__input { font: inherit; font-size: 1.2rem; color: var(--sc-ink); width: 100%; box-sizing: border-box; padding: .35rem .2rem .45rem; margin: 0 0 1.3rem; text-align: center;
+    background: transparent; border: 0; border-bottom: 1px solid rgba(50,47,20,.38); border-radius: 0; resize: none; transition: border-color .2s; }
+  .still__input:focus { outline: none; border-bottom-color: var(--wine); box-shadow: 0 1px 0 var(--wine); }
+  textarea.still__input { line-height: 1.5; min-height: 2.4em; }
+  .still__pick { border: 0; margin: 0 0 1.3rem; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+  .still__pick legend { grid-column: 1 / -1; margin: 0 auto .55rem; }
+  .seal { position: relative; display: flex; align-items: center; justify-content: center; gap: .55rem; min-height: 48px; padding: .55rem .8rem; border-radius: 999px; cursor: pointer;
+    border: 1px solid rgba(50,47,20,.32); background: rgba(255,255,255,.35); transition: background .2s, border-color .2s, color .2s; }
+  .seal:hover { background: rgba(255,255,255,.75); }
+  .seal input { position: absolute; opacity: 0; pointer-events: none; }
+  .seal__disc { flex: none; width: 14px; height: 14px; border-radius: 50%; border: 1px solid currentColor; opacity: .55; display: grid; place-items: center; transition: opacity .2s; }
+  .seal__disc::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; scale: 0; transition: scale .2s; }
+  .seal__txt { font-size: 1.05rem; line-height: 1.15; }
+  .seal:has(input:checked) { background: var(--olive-deep, #3f3d1f); border-color: var(--olive-deep, #3f3d1f); color: #fffaf4; }
+  .seal:has(input:checked) .seal__disc { opacity: 1; }
+  .seal:has(input:checked) .seal__disc::after { scale: 1; }
+  .seal:has(input:focus-visible) { outline: 2px solid var(--wine); outline-offset: 2px; }
+  .still__hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+  .still__send { justify-self: center; margin-top: .3rem; cursor: pointer; }
+  .still__send[disabled] { opacity: .6; cursor: progress; }
+  .still__msg { margin: .2rem 0 0; min-height: 1.4em; text-align: center; color: var(--wine); font-size: 1rem; }
+  .still__done { text-align: center; padding: 1.2rem 0; animation: stillIn .7s ease both; }
+  .still__done p { margin: 0 auto .6rem; max-width: 30rem; }
+  .still__big { font-family: var(--script); font-size: clamp(2.6rem, 2rem + 2vw, 3.6rem); line-height: 1.1; color: var(--wine); }
+  .still__again { all: unset; cursor: pointer; margin-top: .6rem; color: var(--sc-ink-soft); text-decoration: underline; text-underline-offset: 3px; font-size: 1rem; }
+  .still__again:focus-visible { outline: 2px solid var(--wine); outline-offset: 3px; }
+  @keyframes stillIn { from { opacity: 0; transform: translateY(10px) scale(.98); } }
+  @media (max-width: 480px) { .still__pick { gap: .5rem; } .seal { padding: .5rem .6rem; } .seal__disc { display: none; } .seal__txt { font-size: .98rem; } }
+
+  .card h3 { font-family: var(--script); font-weight: 400; font-size: clamp(2.1rem, 1.6rem + 1.4vw, 2.8rem); line-height: 1.05; margin: .05em 0; }
+  .card p { margin: 0; font-size: 1.12rem; }
+  .card:nth-child(1) { --tw: -3deg; } .card:nth-child(2) { --tw: 2deg; } .card:nth-child(3) { --tw: 4deg; }
+  .btn { display: inline-flex; align-items: center; gap: .5em; min-height: 44px; padding: .7rem 1.4rem; border-radius: 999px; text-decoration: none; margin-top: .6rem;
+         background: linear-gradient(#f4f5f6, #b8bdc2); color: #26302a; font: 600 1.02rem/1 var(--sc-font-text); letter-spacing: .08em; font-variant: small-caps;
+         box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,.25), 0 8px 18px -10px rgba(0,0,0,.6); border: 1px solid #8e959b; }
+  .btn:hover { background: linear-gradient(#fff, #c8ccd0); }
+  .btn--ink { background: var(--olive-deep); color: #fffaf4; border-color: #3f3d1f; box-shadow: 0 8px 18px -10px rgba(0,0,0,.5); }
+  .btn--ink:hover { background: #4d4a26; }
+  @media (max-width: 760px) { .count { width: min(420px, 76vw); aspect-ratio: 760 / 300; } .count__row { width: calc(100% - var(--band, 30px) * 2.2); } }
+  @media (max-width: 860px) { .cards { grid-template-columns: minmax(0, 1fr); max-width: 420px; } .card { min-height: 220px; } }
+
+  /* 5 · frames of us, in oval silver */
+  .frames { padding: clamp(6rem, 15vh, 10rem) var(--sc-gutter) clamp(6rem, 14vh, 9rem); text-align: center; overflow: hidden; }
+  .frames__head .caps { margin: 0; color: var(--sc-ink-soft); }
+  .frames__head h2 { font-family: var(--script); font-weight: 400; font-size: clamp(3rem, 2rem + 3.2vw, 4.8rem); line-height: 1.05; margin: .1em 0 .2em; }
+  .frames__head p { margin: 0 auto; max-width: 40ch; color: var(--sc-ink-soft); }
+  .ovals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(2rem, 6vw, 5rem); width: min(1120px, 100%); margin: clamp(5rem, 12vh, 7rem) auto 0; align-items: start; }
+  .oval { margin: 0; }
+  .oval__f { width: 100%; aspect-ratio: 4 / 5.2; }
+  .oval__f img { position: absolute; inset: calc(var(--band, 24px) * .98); width: calc(100% - var(--band, 24px) * 1.96); height: calc(100% - var(--band, 24px) * 1.96); object-fit: cover; border-radius: 50%; }
+  .oval figcaption { font-family: var(--script); font-size: 2rem; margin-top: clamp(2.6rem, 6vw, 3.6rem); color: var(--sc-ink-soft); }
+  .oval:nth-child(2) { margin-top: clamp(3rem, 10vw, 8rem); --dy: 160px; }
+  .oval:nth-child(1), .oval:nth-child(3) { --dy: 60px; }
+  @media (max-width: 760px) { .ovals { grid-template-columns: minmax(0, 1fr); max-width: 300px; gap: 4.5rem; } .oval:nth-child(2) { margin-top: 0; } }
+
+  /* 6 · the tones of the day, set like jewels */
+  .tones { padding: clamp(5rem, 12vh, 8rem) var(--sc-gutter) clamp(6rem, 14vh, 9rem); }
+  .tones__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 5rem); align-items: center; width: min(1120px, 100%); margin: 0 auto; }
+  .tones h2 { font-family: var(--script); font-weight: 400; font-size: clamp(3rem, 2rem + 3vw, 4.6rem); line-height: 1.05; margin: .05em 0 .3em; }
+  .tones p { margin: 0 0 1rem; max-width: 52ch; }
+  .tones .note { color: var(--wine); }
+  .jewels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: clamp(.6rem, 1.6vw, 1.2rem); align-items: end; }
+  .jewel { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 1.1rem; }
+  .jewel:nth-child(2), .jewel:nth-child(4) { transform: translateY(-1.6rem); }
+  .jewel:nth-child(3) { transform: translateY(-2.4rem); }
+  .gem { width: 100%; max-width: 104px; aspect-ratio: 3 / 4; }
+  .gem i { position: absolute; inset: calc(var(--band, 10px) * .9); border-radius: 50%; background: var(--c);
+    box-shadow: inset 0 -14px 22px -6px rgba(0,0,0,.55), inset 0 10px 16px -8px rgba(255,255,255,.55); }
+  .gem i::after { content: ""; position: absolute; left: 22%; top: 12%; width: 28%; height: 18%; border-radius: 50%; background: radial-gradient(rgba(255,255,255,.75), transparent 70%); }
+  .jewel span { font-size: 1rem; color: var(--sc-ink-soft); font-variant: small-caps; letter-spacing: .1em; text-transform: lowercase; white-space: nowrap; }
+  .note-card { width: min(780px, 100%); margin: clamp(4rem, 10vh, 6rem) auto 0; }
+  .note-card .card__in { position: relative; inset: auto; padding: calc(var(--band, 30px) + .4rem) calc(var(--band, 30px) + .6rem); text-align: center; }
+  .note-card h3 { font-family: var(--script); font-weight: 400; font-size: clamp(2.3rem, 1.8rem + 2vw, 3.2rem); line-height: 1.1; margin: 0 0 .3em; }
+  .note-card p { margin: 0 auto 1.2rem; max-width: 36rem; }
+  .note-card ul { list-style: none; margin: 0 auto; padding: 1.1rem 0 0; border-top: 1px solid rgba(127,122,69,.3); display: grid; gap: .55rem; text-align: left; max-width: 34rem; }
+  .note-card li b { color: var(--wine); font-weight: 600; }
+  .note-card a { color: inherit; text-decoration-color: rgba(110,26,38,.45); text-underline-offset: .18em; }
+  @media (max-width: 860px) { .tones__grid { grid-template-columns: minmax(0, 1fr); } .jewels { max-width: 460px; } }
+
+  /* 6½ · places to stay */
+  .stay { padding: clamp(4rem, 10vh, 6rem) var(--sc-gutter) clamp(5rem, 12vh, 8rem); text-align: center; }
+  .stay__head { width: min(720px, 100%); margin: 0 auto clamp(2.4rem, 6vh, 3.4rem); }
+  .stay__head .caps { margin: 0; color: var(--sc-ink-soft); }
+  .stay__head h2 { font-family: var(--script); font-weight: 400; font-size: clamp(3rem, 2rem + 3vw, 4.6rem); line-height: 1.05; margin: .05em 0 .3em; }
+  .stay__head p { margin: 0 auto; max-width: 52ch; }
+  .stay__grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: clamp(1.4rem, 3vw, 2.4rem); width: min(1120px, 100%); margin: 0 auto; align-items: start; }
+  .stay .note-card { width: 100%; margin: 0; }
+  .stay .note-card h3 { margin-bottom: .1em; }
+  .stay .note-card .card__in { text-align: left; padding: calc(var(--band, 30px) + .5rem) calc(var(--band, 30px) + 1.5rem) calc(var(--band, 30px) + 1rem); }
+  .stay .note-card h3, .stay__go { text-align: center; }
+  .stay__go { display: table; margin-left: auto; margin-right: auto; }
+  .stay .note-card .stay__kind { display: block; width: 100%; text-align: left; margin: 1.4rem 0 .6rem; padding-bottom: .45rem; border-bottom: 1px solid rgba(127,122,69,.3); font-size: .92rem; color: var(--wine); }
+  .stay .note-card .stay__kind:first-of-type { margin-top: .6rem; }
+  .stay .note-card ul { width: 100%; padding-top: 0; border-top: 0; gap: .75rem; max-width: none; }
+  .stay li { line-height: 1.35; }
+  .stay li a { font-weight: 600; }
+  .stay li small { display: block; font-size: .98rem; color: var(--sc-ink-soft); }
+  .stay__go { margin-top: 1.4rem; }
+  .stay__fine { margin: clamp(1.8rem, 4vh, 2.4rem) auto 0; max-width: 52ch; font-size: 1rem; color: var(--sc-ink-soft); }
+  @media (max-width: 860px) { .stay__grid { grid-template-columns: minmax(0, 1fr); max-width: 560px; } .stay .note-card .card__in { padding-left: calc(var(--band, 30px) + .9rem); padding-right: calc(var(--band, 30px) + .9rem); } }
+
+  /* 7 · the registry, on silver plaques */
+  .registry { padding: clamp(6rem, 15vh, 9rem) var(--sc-gutter) clamp(6rem, 14vh, 9rem); text-align: center; }
+  .registry h2 { font-family: var(--script); font-weight: 400; font-size: clamp(3.2rem, 2.2rem + 3.4vw, 5.4rem); line-height: 1; margin: 0; color: #eef0f2; text-shadow: 0 2px 18px rgba(0,0,0,.35); }
+  .registry .lede { margin: .8rem auto 0; max-width: 46ch; color: #d9dde0; font-size: 1.25rem; }
+  .plaques { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(3rem, 6vw, 5rem) clamp(3.4rem, 7vw, 6rem); width: min(1080px, 100%); margin: clamp(5rem, 12vh, 7rem) auto 0; }
+  .plaque { display: block; text-decoration: none; color: inherit; border-radius: 6px; transition: transform .45s cubic-bezier(.2,.7,.2,1); }
+  .plaque__s { width: 100%; aspect-ratio: 2 / 1.05; display: grid; place-content: center; text-align: center; }
+  .plaque b { font-family: var(--script); font-weight: 400; font-size: clamp(2.2rem, 1.6rem + 1.8vw, 3.2rem); line-height: 1; }
+  .plaque small { display: block; margin-top: .35rem; font-size: clamp(.82rem, .72rem + .3vw, .98rem); }
+  .plaque:hover, .plaque:focus-visible { transform: translateY(-6px) rotate(-.6deg); }
+  .plaque:hover .silver__sheen, .plaque:focus-visible .silver__sheen { background-position: -40% 0; transition: background-position 1.1s ease; }
+  .plaque:nth-child(2) { --tw: 1deg; } .plaque:nth-child(1) { --tw: -2deg; } .plaque:nth-child(3) { --tw: 2deg; }
+  .plaque__go { display: block; margin-top: 1.6rem; color: #cfd4d8; font-size: 1rem; letter-spacing: .12em; font-variant: small-caps; text-transform: lowercase; }
+  @media (max-width: 860px) { .plaques { grid-template-columns: minmax(0, 1fr); max-width: min(270px, 70vw); gap: 6rem; } }
+
+  /* 8 · the garden gate */
+  .gate { padding: clamp(5rem, 12vh, 8rem) var(--sc-gutter) clamp(4rem, 10vh, 6rem); display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(3rem, 7vw, 6rem); align-items: center; max-width: 1120px; margin: 0 auto; }
+  .gate__arch { width: min(380px, 70vw); aspect-ratio: 3 / 4.2; justify-self: center; }
+  .gate__view { position: absolute; inset: var(--band, 30px); border-radius: 999px 999px 0 0; overflow: hidden; container-type: size; background: #e5d7bf; }
+  .gate__copy .caps { margin: 0; color: var(--silver-dim); }
+  .gate__copy h2 { font-family: var(--script); font-weight: 400; font-size: clamp(3rem, 2rem + 3vw, 4.6rem); line-height: 1.05; margin: .08em 0 .3em; color: #eef0f2; text-shadow: 0 2px 18px rgba(0,0,0,.35); }
+  .gate__copy p { margin: 0 0 1.6rem; color: #d9dde0; max-width: 40ch; }
+  /* a real look down the garden path */
+  .gate__peek { position: absolute; inset: -4%; width: 108%; height: 108%; object-fit: cover; object-position: 62% 55%; transition: transform 2.4s cubic-bezier(.2,.7,.2,1); }
+  .gate__arch:hover .gate__peek, .gate__arch:focus-visible .gate__peek { transform: scale(1.07) translateY(1.5%); }
+  .gate__view::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 70% 60% at 50% 55%, rgba(0,0,0,0) 45%, rgba(20,30,15,.25) 80%, rgba(10,18,8,.55) 100%); }
+  @media (max-width: 860px) { .gate { grid-template-columns: minmax(0, 1fr); text-align: center; } .gate__copy p { margin-inline: auto; } .gate__arch { width: min(300px, 72vw); } }
+
+  /* 9 · the close */
+  .close-foot { padding: clamp(3rem, 8vh, 5rem) var(--sc-gutter) clamp(2.5rem, 6vh, 4rem); text-align: center; display: grid; gap: .4rem; color: #d9dde0; font-size: 1.15rem;
+    border-top: 1px solid rgba(223,226,229,.12); }
+  .close-foot .script { font-size: clamp(2.2rem, 1.8rem + 1.6vw, 3rem); color: #eef0f2; }
+  .close-foot a { color: #eef0f2; }
+</style>
+<style>
+  .stay { min-height: 100vh; padding-top: calc(var(--bar-h, 64px) + clamp(3rem, 8vh, 5rem)); }
+  .stay .close-foot { margin-top: clamp(3rem, 8vh, 5rem); }
+  .stay__back { margin-top: clamp(1.6rem, 4vh, 2.4rem); }
+</style>
+</head>
+<body data-lang="en">
+
+<header class="bar">
+  <a class="mono" href="index.html" aria-label="Neleeam and Caleb, back to the invitation">N<i>&amp;</i>C</a>
+  <nav class="nav" aria-label="Sections">
+    <a class="hide-sm" href="index.html#day"><span lang="en">The day</span><span lang="es">El día</span></a>
+    <a class="hide-sm" href="index.html#attire"><span lang="en">Attire</span><span lang="es">Vestimenta</span></a>
+    <a class="nav__still" href="index.html#still"><span lang="en">Still coming?</span><span lang="es">¿Aún vienes?</span></a>
+    <a class="hide-sm" href="index.html#registry"><span lang="en">Registry</span><span lang="es">Regalos</span></a>
+    <a class="hide-sm" href="garden.html"><span lang="en">Garden</span><span lang="es">Jardín</span></a>
+    <div class="lang" role="group" aria-label="Language / Idioma">
+      <button type="button" data-set-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-set-lang="es" aria-pressed="false">ES</button>
+    </div>
+  </nav>
+</header>
+
+<main id="top">
+  <!-- Places to stay for the wedding weekend -->
+  <section id="stay" class="paperbg stay" data-sc-drift="#14110c" aria-labelledby="stay-title">
+    <div class="stay__head">
+      <p class="caps"><span lang="en">March 12–14, 2027</span><span lang="es">12 al 14 de marzo de 2027</span></p>
+      <h2 id="stay-title"><span lang="en">Places to stay</span><span lang="es">Hospedaje</span></h2>
+      <p><span lang="en">Coming in from out of town? We’re so happy you’ll be with us. Here are a few places close to Prairie Chapel, and a few in Killeen if you’d rather stay near family.</span><span lang="es">¿Vienen de fuera? ¡Qué alegría que celebren con nosotros! Aquí les compartimos algunas opciones cerca de Prairie Chapel, y otras en Killeen si prefieren quedarse cerca de la familia.</span></p>
+    </div>
+    <div class="stay__grid">
+    <aside class="note-card rise" data-silver="lace" data-v aria-labelledby="stay-near">
+      <div class="card__in">
+        <h3 id="stay-near"><span lang="en">Near the chapel</span><span lang="es">Cerca de la capilla</span></h3>
+        <p class="stay__kind caps"><span lang="en">Hotels</span><span lang="es">Hoteles</span></p>
+        <ul>
+          <li><a href="https://business.mcgregorchamber.com/directory/Details/atria-hotel-rv-park-2157671" target="_blank" rel="noopener">Atria Hotel &amp; RV Park</a><small><span lang="en">McGregor, the closest hotel, about 13 minutes away</span><span lang="es">McGregor, el hotel más cercano, a unos 13 minutos</span> · <a href="tel:+12548400444">254-840-0444</a></small></li>
+          <li><a href="https://www.marriott.com/en-us/hotels/wcosh-springhill-suites-waco-woodway/overview/" target="_blank" rel="noopener">SpringHill Suites by Marriott</a><small><span lang="en">Woodway, about 26 minutes away</span><span lang="es">Woodway, a unos 26 minutos</span></small></li>
+          <li><a href="https://www.wyndhamhotels.com/laquinta/woodway-texas/la-quinta-woodway-waco-south" target="_blank" rel="noopener">La Quinta Inn &amp; Suites</a><small><span lang="en">Woodway</span><span lang="es">Woodway</span></small></li>
+        </ul>
+        <p class="stay__kind caps"><span lang="en">Airbnb</span><span lang="es">Airbnb</span></p>
+        <ul>
+          <li><a href="https://www.airbnb.com/rooms/974040644884736947" target="_blank" rel="noopener">Casa Ever After</a><small><span lang="en">Crawford · sleeps up to 3</span><span lang="es">Crawford · hasta 3 personas</span></small></li>
+          <li><a href="https://www.airbnb.com/rooms/1505886877764886738" target="_blank" rel="noopener">Bluebonnet Cottage</a><small><span lang="en">McGregor · sleeps up to 4</span><span lang="es">McGregor · hasta 4 personas</span></small></li>
+          <li><a href="https://www.airbnb.com/rooms/1744422776098481929" target="_blank" rel="noopener">Cozy A-Frame at The Poppy House</a><small><span lang="en">Valley Mills · a cabin with its own hot tub</span><span lang="es">Valley Mills · cabaña con jacuzzi privado</span></small></li>
+        </ul>
+        <p class="stay__kind caps"><span lang="en">Vrbo homes to share with family</span><span lang="es">Casas de Vrbo para compartir en familia</span></p>
+        <ul>
+          <li><a href="https://www.vrbo.com/1408902?chkin=2027-03-12&amp;chkout=2027-03-14&amp;adults=2" target="_blank" rel="noopener">Peaceful Cottage Nestled in the Trees</a><small><span lang="en">Crawford area · sleeps up to 6</span><span lang="es">Área de Crawford · hasta 6 personas</span></small></li>
+          <li><a href="https://www.vrbo.com/3607884?chkin=2027-03-12&amp;chkout=2027-03-14&amp;adults=2" target="_blank" rel="noopener">The Farmhouse</a><small><span lang="en">Crawford area · sleeps up to 8</span><span lang="es">Área de Crawford · hasta 8 personas</span></small></li>
+        </ul>
+        <a class="btn btn--ink stay__go" href="https://www.google.com/maps/dir/?api=1&amp;destination=2011+Prairie+Chapel+Rd%2C+Crawford%2C+TX+76638" target="_blank" rel="noopener"><span lang="en">Directions to the chapel</span><span lang="es">Cómo llegar a la capilla</span></a>
+      </div>
+    </aside>
+    <aside class="note-card rise" data-silver="lace" data-v aria-labelledby="stay-killeen">
+      <div class="card__in">
+        <h3 id="stay-killeen"><span lang="en">Near family in Killeen</span><span lang="es">Cerca de la familia en Killeen</span></h3>
+        <p class="stay__kind caps"><span lang="en">Hotels</span><span lang="es">Hoteles</span></p>
+        <ul>
+          <li><a href="https://www.hilton.com/en/locations/usa/texas/killeen/homewood-suites/" target="_blank" rel="noopener">Homewood Suites by Hilton Killeen</a><small><span lang="en">Suites with kitchens, breakfast included</span><span lang="es">Suites con cocina y desayuno incluido</span></small></li>
+          <li><a href="https://www.marriott.com/en-us/hotels/ilecy-courtyard-killeen/rooms/" target="_blank" rel="noopener">Courtyard by Marriott Killeen</a><small><span lang="en">Rooms and suites near Killeen Mall</span><span lang="es">Habitaciones y suites cerca de Killeen Mall</span></small></li>
+        </ul>
+        <p class="stay__kind caps"><span lang="en">Homes</span><span lang="es">Casas</span></p>
+        <ul>
+          <li><a href="https://www.airbnb.com/rooms/1331257039961420743" target="_blank" rel="noopener">Comfort &amp; Convenient Getaway</a><small><span lang="en">Airbnb · a whole three-bedroom home for up to 8</span><span lang="es">Airbnb · casa completa de tres habitaciones, hasta 8 personas</span></small></li>
+          <li><a href="https://www.vrbo.com/20278332ha" target="_blank" rel="noopener">A Stay Away</a><small><span lang="en">Vrbo · four bedrooms and two baths to share with family</span><span lang="es">Vrbo · cuatro habitaciones y dos baños para compartir en familia</span></small></li>
+        </ul>
+        <a class="btn btn--ink stay__go" href="https://www.google.com/maps/dir/?api=1&amp;origin=Killeen%2C+TX&amp;destination=2011+Prairie+Chapel+Rd%2C+Crawford%2C+TX+76638" target="_blank" rel="noopener"><span lang="en">Directions from Killeen</span><span lang="es">Cómo llegar desde Killeen</span></a>
+      </div>
+    </aside>
+    </div>
+    <p class="stay__fine"><span lang="en">Open any link to pick your dates and number of guests, then check the price and what’s available.</span><span lang="es">Abran cualquier enlace para elegir sus fechas y el número de personas, y consultar el precio y la disponibilidad.</span></p>
+      <a class="btn stay__back" href="index.html"><span lang="en">Back to the invitation</span><span lang="es">Volver a la invitación</span></a>
+    <footer class="close-foot">
+      <span class="script"><span lang="en">With love, Neleeam &amp; Caleb</span><span lang="es">Con amor, Neleeam y Caleb</span></span>
+      <span><span lang="en">Questions? Call the bride</span><span lang="es">¿Preguntas? Llama a la novia</span> <a href="tel:+12544625501">254 462 5501</a> <span lang="en">or the groom</span><span lang="es">o al novio</span> <a href="tel:+12544660997">254 466 0997</a></span>
+    </footer>
+  </section>
+
+</main>
+
+<script src="silver.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
