@@ -352,6 +352,26 @@
 </filter></defs>`;
   }
 
+  // deep green carving: the metal's brightness, read off and laid onto a ramp of velvet greens
+  function velvet(id) {
+    return `<defs><filter id="v${id}" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB">
+<feColorMatrix in="SourceGraphic" type="matrix" values=".3 .59 .11 0 0  .3 .59 .11 0 0  .3 .59 .11 0 0  0 0 0 1 0" result="l"/>
+<feComponentTransfer in="l"><feFuncR type="table" tableValues=".008 .018 .036 .075 .15 .34"/><feFuncG type="table" tableValues=".016 .034 .068 .13 .24 .45"/><feFuncB type="table" tableValues=".012 .025 .05 .1 .18 .36"/></feComponentTransfer>
+</filter></defs>`;
+  }
+
+  // carved in the colour of the wall it hangs on: the lit carving's light and shade kept, its colour
+  // and its shine taken away, so the frame reads as the same matte stuff as the wall, raised
+  function flat(id, hex) {
+    const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16) / 255);
+    const k = [.36, .52, .72, .9, 1.04, 1.26, 1.62];
+    const t = ch => k.map(x => Math.min(1, ch * x).toFixed(4)).join(' ');
+    return `<defs><filter id="w${id}" x="-2%" y="-2%" width="104%" height="104%" color-interpolation-filters="sRGB">
+<feColorMatrix in="SourceGraphic" type="matrix" values=".3 .59 .11 0 0  .3 .59 .11 0 0  .3 .59 .11 0 0  0 0 0 1 0" result="l"/>
+<feComponentTransfer in="l"><feFuncR type="table" tableValues="${t(c[0])}"/><feFuncG type="table" tableValues="${t(c[1])}"/><feFuncB type="table" tableValues="${t(c[2])}"/></feComponentTransfer>
+</filter></defs>`;
+  }
+
   // the molded band: an outer run (rope, beads or flutes), an ogee (leaves, egg-and-dart or laurel),
   // a flat, an inner run (beads, rope or dentils) and a lip; each ring its own piece so its edges catch the light
   function band(shape, b, id, solidFace, mould) {
@@ -424,7 +444,7 @@
     ],
   };
 
-  function svgFor(kind, w, h, look = 0) {
+  function svgFor(kind, w, h, look = 0, toneIn) {
     const id = ++uid, m = Math.min(w, h), L = (LOOKS[kind] || LOOKS.cartouche), lk = L[look % L.length];
     let b, bleed, x0, y0, shape, orn = '', solid = false, laurels = '';
     const B = (v) => Math.max(7, Math.min(v, 58));
@@ -552,6 +572,21 @@
     const sw = Math.max(.6, b * .035);
     const grG = grooves ? `<g fill="none" stroke-linecap="round"><g stroke="rgba(255,255,255,.55)" stroke-width="${f(sw)}" transform="translate(${f(sw * .7)} ${f(sw * .7)})">${grooves}</g><g stroke="rgba(28,32,36,.6)" stroke-width="${f(sw)}">${grooves}</g></g>` : '';
     const body = `${laurG}${band(shape, b, id, solid, lk.mould)}${ornG}${grG}`;
+    const tone = toneIn || lk.tone;
+    if (tone && tone.startsWith('flat')) {
+      const hex = (tone.split(' ')[1] || '#191a17');
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${f(W)}" height="${f(H)}" viewBox="0 0 ${f(W)} ${f(H)}">${defs(b, id)}${flat(id, hex)}<g filter="url(#w${id})">${body}</g></svg>`;
+      const sil = `<svg xmlns="http://www.w3.org/2000/svg" width="${f(W)}" height="${f(H)}" viewBox="0 0 ${f(W)} ${f(H)}"><g fill="#000">`
+        + (solid ? `<path d="${path(shape(0))}"/>` : `<path fill-rule="evenodd" d="${path(shape(0))}${path(shape(b))}"/>`) + `${orn}${laurels}</g></svg>`;
+      return { svg, sil, b, bleed };
+    }
+    if (tone === 'velvet') {
+      // carved in the green of the velvet itself: the same lit carving, its light and shade mapped onto deep greens
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${f(W)}" height="${f(H)}" viewBox="0 0 ${f(W)} ${f(H)}">${defs(b, id)}${velvet(id)}<g filter="url(#v${id})">${body}</g></svg>`;
+      const sil = `<svg xmlns="http://www.w3.org/2000/svg" width="${f(W)}" height="${f(H)}" viewBox="0 0 ${f(W)} ${f(H)}"><g fill="#000">`
+        + (solid ? `<path d="${path(shape(0))}"/>` : `<path fill-rule="evenodd" d="${path(shape(0))}${path(shape(b))}"/>`) + `${orn}${laurels}</g></svg>`;
+      return { svg, sil, b, bleed };
+    }
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${f(W)}" height="${f(H)}" viewBox="0 0 ${f(W)} ${f(H)}">${defs(b, id)}${lk.tone === 'old' ? aged(b, id) + aged(b, id, .45, 'c') + `<g filter="url(#a${id})">${body}</g>` + (solid ? `<g filter="url(#c${id})"><path fill="url(#f${id})" d="${path(shape(1.04 * b))}" filter="url(#e${id})"/></g>` : '') : body}</svg>`;
     // a plain silhouette of the same silver, for masking the sheen
     const sil = `<svg xmlns="http://www.w3.org/2000/svg" width="${f(W)}" height="${f(H)}" viewBox="0 0 ${f(W)} ${f(H)}"><g fill="#000">`
@@ -645,7 +680,7 @@
   const nearSet = new Set();
   const io = 'IntersectionObserver' in window ? new IntersectionObserver((es) => {
     es.forEach((e) => { if (e.isIntersecting) { nearSet.add(e.target); if (e.target._job) { queue.add(e.target._job); kick(); } } else nearSet.delete(e.target); });
-  }, { rootMargin: '150% 0px' }) : null;
+  }, { rootMargin: '150% 100%' }) : null;
   function bake(el, img, sh, svg, W, H) {
     const job = { el, img, sh, svg, W, H }; img._job = job; el._job = job;
     if (!io || nearSet.has(el)) { queue.add(job); kick(); }
@@ -661,24 +696,41 @@
     const { el, img, sh, svg, W, H } = best, job = best;
     const show = (u) => { img.src = u; img.onload = () => { img.style.visibility = ''; sh.style.visibility = ''; el.classList.add('is-silvered'); }; };
     const done = () => requestAnimationFrame(next);
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    // cap each bitmap (iPhones refuse canvases once their total memory runs out, and then draw them blank)
+    let dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (W * H * dpr * dpr > 3.2e6) dpr = Math.max(1, Math.sqrt(3.2e6 / (W * H)));
     const raw = new Image();
-    raw.onload = () => {
-      try {
-        const c = document.createElement('canvas');
-        c.width = Math.max(1, Math.round(W * dpr)); c.height = Math.max(1, Math.round(H * dpr));
-        c.getContext('2d').drawImage(raw, 0, 0, c.width, c.height);
-        c.toBlob((bl) => {
-          if (img._job === job) {
-            if (bl) { const u = URL.createObjectURL(bl); const old = img._url; img._url = u; show(u); if (old) setTimeout(() => URL.revokeObjectURL(old), 1000); }
-            else show(raw.src);
-          }
-          done();
-        }, 'image/png');
-      } catch (e) { if (img._job === job) show(raw.src); done(); }
+    const fail = () => {
+      // keep whatever silver is already there; try again a moment later, and only then fall back to the raw drawing
+      if (img._job !== job) return done();
+      if (!job.tries) { job.tries = 1; setTimeout(() => { if (img._job === job) { queue.add(job); kick(); } }, 600); }
+      else if (!img._url) show(raw.src);
+      done();
     };
-    raw.onerror = () => { if (img._job === job) show(raw.src); done(); };
+    raw.onload = () => {
+      let c = null;
+      try {
+        c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(W * dpr)); c.height = Math.max(1, Math.round(H * dpr));
+        const ctx = c.getContext('2d');
+        if (!ctx) { c.width = c.height = 0; return fail(); }
+        ctx.drawImage(raw, 0, 0, c.width, c.height);
+        c.toBlob((bl) => {
+          c.width = c.height = 0; // hand the canvas memory back straight away
+          if (img._job === job) {
+            if (bl && bl.size > 200) { const u = URL.createObjectURL(bl); const old = img._url; img._url = u; img._size = W + 'x' + H; show(u); if (old) setTimeout(() => URL.revokeObjectURL(old), 1000); done(); }
+            else fail();
+          } else done();
+        }, 'image/png');
+      } catch (e) { if (c) c.width = c.height = 0; fail(); }
+    };
+    raw.onerror = fail;
     raw.src = src(svg);
+  }
+
+  function stretch(el, w, h) {
+    const bl = el._bleed || 0;
+    el.querySelectorAll(':scope > .silver__img, :scope > .silver__sheen').forEach((n) => { n.style.width = w + bl * 2 + 'px'; n.style.height = h + bl * 2 + 'px'; });
   }
 
   function paint(el) {
@@ -686,13 +738,16 @@
     const w = Math.round(el.clientWidth), h = Math.round(el.clientHeight);
     if (w < 8 || h < 8) return;
     if (el._silverSize === w + 'x' + h) return;
-    el._silverSize = w + 'x' + h;
+    // a small change (a phone's toolbar sliding in or out) just stretches the drawing a hair; no redraw
+    const p = el._drawn;
+    if (p && Math.abs(w - p[0]) <= Math.max(3, p[0] * .06) && Math.abs(h - p[1]) <= Math.max(3, p[1] * .06)) { el._silverSize = w + 'x' + h; stretch(el, w, h); return; }
+    el._silverSize = w + 'x' + h; el._drawn = [w, h];
     if (el._look == null) {
       el._look = el.dataset.look != null ? +el.dataset.look
         : [...document.querySelectorAll('[data-silver="' + kind + '"]')].indexOf(el);
       if (!(el._look >= 0)) el._look = 0;
     }
-    const { svg, sil, b, bleed } = kind === 'lace' ? laceFor(w, h, el._look) : svgFor(kind, w, h, el._look);
+    const { svg, sil, b, bleed } = kind === 'lace' ? laceFor(w, h, el._look) : svgFor(kind, w, h, el._look, el.dataset.tone);
     let img = el.querySelector(':scope > .silver__img'), sh = el.querySelector(':scope > .silver__sheen');
     if (!img) {
       img = document.createElement('img'); img.className = 'silver__img'; img.alt = ''; img.setAttribute('aria-hidden', 'true'); img.decoding = 'async';
@@ -701,6 +756,7 @@
       el.prepend(sh); el.prepend(img);
     }
     for (const n of [img, sh]) { n.style.left = n.style.top = -bleed + 'px'; n.style.width = w + bleed * 2 + 'px'; n.style.height = h + bleed * 2 + 'px'; }
+    el._bleed = bleed;
     bake(el, img, sh, svg, w + bleed * 2, h + bleed * 2);
     sh.style.webkitMaskImage = sh.style.maskImage = url(sil);
     el.style.setProperty('--band', b.toFixed(1) + 'px');

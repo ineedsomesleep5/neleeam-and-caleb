@@ -13,7 +13,7 @@
   const els = [...document.querySelectorAll('[data-v]')];
   const near = new Set();
   if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting ? near.add(e.target) : near.delete(e.target)), { rootMargin: '30% 0px' });
+    const io = new IntersectionObserver((es) => es.forEach((e) => e.isIntersecting ? near.add(e.target) : near.delete(e.target)), { rootMargin: '30% 100%' });
     els.forEach((el) => io.observe(el));
   } else els.forEach((el) => near.add(el));
   const last = new WeakMap();
@@ -29,6 +29,14 @@
   };
   if (reduce) els.forEach((el) => el.style.setProperty('--v', 1));
   else requestAnimationFrame(frame);
+
+  // ---- the day's table: each piece settles once as it comes into view ----
+  const pcs = document.querySelectorAll('.table > .pc');
+  if (reduce || !('IntersectionObserver' in window)) pcs.forEach((p) => p.classList.add('is-in'));
+  else {
+    const pio = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); pio.unobserve(e.target); } }), { rootMargin: '0px 100% -12% 100%' });
+    pcs.forEach((p) => pio.observe(p));
+  }
 
   // ---- the countdown to three o'clock on March 12, 2027 (Central time) ----
   const target = Date.parse('2027-03-12T15:00:00-06:00');

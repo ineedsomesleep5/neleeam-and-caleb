@@ -98,7 +98,7 @@
   .bell__scene { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 53% 60%; filter: brightness(.86) saturate(.92); transform: scale(calc(1.04 + var(--z, 0) * .06)); }
   .bell__shade { position: absolute; inset: 0; background: radial-gradient(60% 55% at 50% 52%, rgba(10,14,8,0) 40%, rgba(8,12,6,.28)); pointer-events: none; }
   .bell__veil { position: absolute; inset: 0; opacity: var(--f, 0); pointer-events: none; z-index: 4; }
-  .bell { --w: min(330px, 70vw, 40vh); position: absolute; left: 50%; top: 53%; width: var(--w); height: calc(var(--w) * 1.5); translate: -50% -50%; z-index: 2; filter: brightness(.9) contrast(1.04) drop-shadow(0 28px 44px rgba(0,0,0,.6));
+  .bell { --w: min(310px, 62vw, 37vh); position: absolute; left: 50%; top: 53%; width: var(--w); height: calc(var(--w) * 1.5); translate: -50% -50%; z-index: 2; filter: brightness(.9) contrast(1.04) drop-shadow(0 28px 44px rgba(0,0,0,.6));
     opacity: calc(1 - var(--z, 0) * 1.6); scale: calc(1 - var(--z, 0) * .06); }
   .bell__plate { position: absolute; inset: 0; filter: drop-shadow(0 26px 30px rgba(0,0,0,.5)); }
   .bell__face { position: absolute; inset: 0; }
@@ -107,19 +107,15 @@
   .bell__names { position: absolute; left: 0; right: 0; top: 31%; margin: 0; text-align: center; font-size: calc(var(--w) * .05); letter-spacing: .2em; }
   .bell__ring { position: absolute; left: 0; right: 0; top: 40%; margin: 0; text-align: center; font-family: var(--script); font-size: calc(var(--w) * .15); line-height: 1.05; }
   .bell__ring span { display: block; }
-  /* the push: a pearl button set in a fluted silver rose with a ring of beads, like an old brass bell push done in silver */
-  .bell__btn { all: unset; box-sizing: border-box; cursor: pointer; position: absolute; left: 50%; top: 69%; width: calc(var(--w) * .26); aspect-ratio: 1; translate: -50% 0; border-radius: 50%;
-    filter: drop-shadow(0 6px 8px rgba(0,0,0,.45)); transition: transform .12s, filter .12s; -webkit-tap-highlight-color: transparent; }
-  .bell__rose { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  .bell__btn > span { position: absolute; inset: 30%; border-radius: 50%;
-    background: radial-gradient(circle at 36% 30%, #ffffff 0%, #fbf7ee 18%, #eee5d4 45%, #d3c7b0 72%, #a99c84 100%);
-    box-shadow: 0 0 0 1.5px #7b8186, 0 0 0 3px #eef0f1, 0 0 0 4.5px #5d6368, 0 2px 4px rgba(0,0,0,.45), inset 0 -2px 4px rgba(90,74,50,.35), inset 0 2px 2px rgba(255,255,255,.9); }
-  .bell__btn > span::after { content: ""; position: absolute; left: 22%; top: 14%; width: 34%; height: 22%; border-radius: 50%; background: rgba(255,255,255,.75); filter: blur(1.5px); transform: rotate(-24deg); }
-  .bell__btn:hover { filter: drop-shadow(0 6px 8px rgba(0,0,0,.45)) drop-shadow(0 0 14px rgba(255,236,190,.55)); }
-  .bell__btn:active, .bell__btn.is-rung { transform: scale(.95); }
-  .bell__btn:active > span, .bell__btn.is-rung > span { inset: 31.5%; box-shadow: 0 0 0 1.5px #7b8186, 0 0 0 3px #eef0f1, 0 0 0 4.5px #5d6368, inset 0 3px 6px rgba(90,74,50,.5); }
+  .bell__btn { all: unset; box-sizing: border-box; cursor: pointer; position: absolute; left: 50%; top: 71%; width: calc(var(--w) * .2); aspect-ratio: 1; translate: -50% 0; border-radius: 50%;
+    background: radial-gradient(circle at 38% 32%, #ffffff 0%, #e3e6e9 22%, #a9afb4 55%, #6c7277 85%, #4a4f53 100%);
+    box-shadow: 0 0 0 3px #babfc3, 0 0 0 5px #6b7176, 0 6px 10px rgba(0,0,0,.45), inset 0 -3px 6px rgba(0,0,0,.35); transition: transform .12s, box-shadow .12s; -webkit-tap-highlight-color: transparent; }
+  .bell__btn span { position: absolute; inset: 26%; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #f6f7f8, #bfc4c8 55%, #80868b);
+    box-shadow: inset 0 2px 3px rgba(0,0,0,.35), 0 1px 0 rgba(255,255,255,.7); }
+  .bell__btn:hover { box-shadow: 0 0 0 3px #d6dadd, 0 0 0 5px #6b7176, 0 6px 10px rgba(0,0,0,.45), 0 0 26px 6px rgba(255,236,190,.45), inset 0 -3px 6px rgba(0,0,0,.35); }
+  .bell__btn:active, .bell__btn.is-rung { transform: scale(.93); box-shadow: 0 0 0 3px #babfc3, 0 0 0 5px #6b7176, 0 2px 4px rgba(0,0,0,.45), inset 0 3px 7px rgba(0,0,0,.5); }
   .bell__btn:focus-visible { outline: 2px solid #f3e6c8; outline-offset: 8px; }
-  .bell__btn::after { content: ""; position: absolute; inset: -26%; border-radius: 50%; border: 1px solid rgba(255,244,214,.8); opacity: 0; animation: ring 2.6s ease-out 1.2s infinite; }
+  .bell__btn::after { content: ""; position: absolute; inset: -14px; border-radius: 50%; border: 1px solid rgba(255,244,214,.8); opacity: 0; animation: ring 2.6s ease-out 1.2s infinite; }
   #bell-act.is-open .bell__btn::after { animation: none; }
   @keyframes ring { 0% { opacity: .9; transform: scale(.8); } 70%, 100% { opacity: 0; transform: scale(1.5); } }
   .bell__hint { position: absolute; left: 0; right: 0; bottom: clamp(1.2rem, 5vh, 3rem); margin: 0; text-align: center; color: #f3e9d6; z-index: 3;
@@ -191,8 +187,52 @@
   .count__u + .count__u { border-left: 1px solid rgba(58,64,69,.25); box-shadow: -1px 0 0 rgba(255,255,255,.6); }
   .count__n { font: 500 clamp(2.2rem, 1.2rem + 4vw, 4.4rem)/1 var(--sc-font-display); font-variant-numeric: lining-nums tabular-nums; letter-spacing: .02em; }
   .count__l { font-size: clamp(.78rem, .66rem + .4vw, 1rem); margin-top: .25rem; }
-  .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.2rem, 3vw, 2.6rem); width: min(860px, 100%); margin: 0 auto; }
-  .card { min-height: clamp(230px, 30vw, 300px); }
+  /* the day, laid out on a table: cards, a photo strip, a snapshot of the chapel, a wax seal and a tag,
+     each sliding in from off the table as it comes up the screen and settling at its own angle */
+  .table { position: relative; width: min(1100px, 100%); margin: 0 auto; aspect-ratio: 1100 / 930; }
+  /* each piece glides onto the table once, on its own clock, when it comes into view (no scroll-scrubbing, so no jitter) */
+  .table > .pc { position: absolute; left: var(--x); top: var(--y); width: var(--w); margin: 0; z-index: 1;
+    transform: translate(calc(var(--fx, 0px) * var(--m, 1)), calc(var(--fy, 0px) * var(--m, 1))) rotate(calc(var(--r, 0deg) + var(--spin, 0deg)));
+    opacity: 0; will-change: transform, opacity; backface-visibility: hidden;
+    transition: transform 1.15s cubic-bezier(.16,.8,.24,1) calc(var(--lag, 0) * 4s), opacity .5s ease calc(var(--lag, 0) * 4s), translate .35s cubic-bezier(.2,.7,.3,1), filter .35s; }
+  .table > .pc.is-in { transform: rotate(var(--r, 0deg)); opacity: 1; }
+  @media (prefers-reduced-motion: reduce) { .table > .pc { transition: none; } }
+  .table > .pc:hover, .table > .pc:focus-within { translate: 0 -8px; z-index: 6; }
+  .pc--card { aspect-ratio: 1.24; }
+  .pc--card .card__in { gap: .25rem; transition: opacity .5s; }
+  .pc--card:not(.is-silvered) > .card__in { opacity: 0; }
+  .pc--strip { display: grid; gap: 6px; padding: 7px 7px 10px; background: #f4efe4 var(--paper); box-shadow: 0 22px 40px -16px rgba(0,0,0,.85); }
+  .pc--strip img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1.06; object-fit: cover; filter: grayscale(1) contrast(1.05) sepia(.12); }
+  .pc--strip figcaption { font: 600 .82rem/1 var(--sc-font-text); letter-spacing: .22em; text-align: center; color: #5f5b3c; margin-top: 3px; }
+  .pc--snap { background: #f1eadb var(--paper); padding: 9px 9px 0; box-shadow: 0 24px 44px -18px rgba(0,0,0,.85); }
+  .pc--snap img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 4.6; object-fit: cover; object-position: 50% 58%; }
+  .pc--snap figcaption { font-family: var(--script); font-size: clamp(1.3rem, .9rem + .9vw, 1.8rem); text-align: center; color: #5f5b3c; padding: .3rem 0 .55rem; }
+  .pc--snap::before { content: ""; position: absolute; left: 50%; top: -12px; width: 38%; height: 24px; translate: -50% 0; rotate: -4deg;
+    background: rgba(232,222,196,.62); box-shadow: 0 1px 3px rgba(0,0,0,.25); }
+  .pc--seal { z-index: 4 !important; filter: drop-shadow(0 6px 6px rgba(0,0,0,.6)); }
+  .pc--seal svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .pc--tag { --wine: #6e1a26; aspect-ratio: .6; display: block; text-decoration: none; color: #3b3720; filter: drop-shadow(0 14px 16px rgba(0,0,0,.6)); }
+  .pc--tag::before { content: ""; position: absolute; inset: 0; background: #e8dbbd var(--paper);
+    clip-path: polygon(22% 0, 78% 0, 100% 14%, 100% 100%, 0 100%, 0 14%); }
+  .pc--tag::after { content: ""; position: absolute; left: 50%; top: 7%; width: 12%; aspect-ratio: 1; translate: -50% 0; border-radius: 50%;
+    background: #14110c; box-shadow: 0 0 0 3px #c9b48a, inset 0 1px 2px rgba(0,0,0,.8); }
+  .tag__in { position: absolute; inset: 22% 8% 6%; display: grid; align-content: center; justify-items: center; gap: .5rem; text-align: center; border-top: 1px dashed rgba(59,55,32,.35); }
+  .tag__q { font-family: var(--script); font-size: clamp(1.5rem, 1rem + 1vw, 2.1rem); line-height: 1.05; color: var(--wine); }
+  .tag__a { font-variant: small-caps; text-transform: lowercase; letter-spacing: .14em; font-size: .95rem; }
+  .tag__a::after { content: " \2193"; }
+  .pc--tag:hover .tag__q { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+  @media (max-width: 900px) {
+    .table { aspect-ratio: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem 1rem; max-width: 440px;
+      grid-template-areas: "when when" "strip snap" "where where" "dress dress" "stay stay" "tag tag"; }
+    .table > .pc { position: relative; left: auto; top: auto; width: auto; --m: .55; }
+    .table > .pc--card { aspect-ratio: auto; min-height: 250px; }
+    .table > .pc:nth-child(2) { grid-area: when; } .table > .pc:nth-child(5) { grid-area: where; }
+    .table > .pc:nth-child(6) { grid-area: dress; } .table > .pc:nth-child(7) { grid-area: stay; }
+    .table > .pc--strip { grid-area: strip; width: 74%; justify-self: center; align-self: start; grid-template-columns: 1fr; }
+    .table > .pc--snap { grid-area: snap; align-self: center; }
+    .table > .pc--seal { grid-area: when; width: 24%; justify-self: end; align-self: end; margin: 0 -3% -9% 0; }
+    .table > .pc--tag { grid-area: tag; width: 42%; justify-self: center; }
+  }
   .card__in { position: absolute; inset: var(--band, 30px); display: grid; align-content: center; justify-items: center; gap: .35rem; padding: .6rem; color: var(--sc-ink); }
   .card .caps { margin: 0; color: var(--wine); font-size: 1rem; }
   /* 4½ · still coming? */
@@ -242,7 +282,6 @@
 
   .card h3 { font-family: var(--script); font-weight: 400; font-size: clamp(2.1rem, 1.6rem + 1.4vw, 2.8rem); line-height: 1.05; margin: .05em 0; }
   .card p { margin: 0; font-size: 1.12rem; }
-  .card:nth-child(1) { --tw: -3deg; } .card:nth-child(2) { --tw: 2deg; } .card:nth-child(3) { --tw: 4deg; }
   .btn { display: inline-flex; align-items: center; gap: .5em; min-height: 44px; padding: .7rem 1.4rem; border-radius: 999px; text-decoration: none; margin-top: .6rem;
          background: linear-gradient(#f4f5f6, #b8bdc2); color: #26302a; font: 600 1.02rem/1 var(--sc-font-text); letter-spacing: .08em; font-variant: small-caps;
          box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,.25), 0 8px 18px -10px rgba(0,0,0,.6); border: 1px solid #8e959b; }
@@ -250,18 +289,29 @@
   .btn--ink { background: var(--olive-deep); color: #fffaf4; border-color: #3f3d1f; box-shadow: 0 8px 18px -10px rgba(0,0,0,.5); }
   .btn--ink:hover { background: #4d4a26; }
   @media (max-width: 760px) { .count { width: min(420px, 76vw); aspect-ratio: 760 / 300; } .count__row { width: calc(100% - var(--band, 30px) * 2.2); } }
-  @media (max-width: 860px) { .cards { grid-template-columns: minmax(0, 1fr); max-width: 420px; } .card { min-height: 220px; } }
 
-  /* 5 · frames of us, in oval silver */
+  /* 5 · frames of us: a plain wall and oval frames carved in the very same colour, raised only by light and shade */
+  .wall { position: relative; color: #d9d6cc; isolation: isolate; background-color: #191a17;
+    background-image: var(--nap), radial-gradient(80% 55% at 50% 35%, rgba(255,250,235,.035), transparent 70%), radial-gradient(140% 90% at 50% 112%, rgba(0,0,0,.35), transparent 65%);
+    background-size: 260px 260px, 100% 100%, 100% 100%; }
+  .wall .oval__f .silver__img { filter: drop-shadow(0 10px 14px rgba(0,0,0,.42)) drop-shadow(0 -1px 1px rgba(255,255,255,.035)); }
+  .wall .silver__sheen { display: none; }
+  .wall .oval__f::after { content: ""; position: absolute; inset: calc(var(--band, 24px) * .98); border-radius: 50%; z-index: 2; pointer-events: none;
+    box-shadow: inset 0 5px 14px rgba(0,0,0,.7), inset 0 -2px 4px rgba(255,255,255,.04); }
+  .wall .oval__f img { filter: brightness(.92) contrast(1.02); }
+  .wall .frames__head .caps, .wall .oval figcaption { color: #a8a69c; }
+  .wall .frames__head h2 { color: #e6e3d9; text-shadow: 0 2px 16px rgba(0,0,0,.4); }
+  .wall .frames__head p { color: #a8a69c; }
   .frames { padding: clamp(6rem, 15vh, 10rem) var(--sc-gutter) clamp(6rem, 14vh, 9rem); text-align: center; overflow: hidden; }
-  .frames__head .caps { margin: 0; color: var(--sc-ink-soft); }
+  .frames__head .caps { margin: 0 auto; color: var(--silver-dim); }
+  .frames__head h2 { color: #eef0f2; text-shadow: 0 2px 18px rgba(0,0,0,.35); }
   .frames__head h2 { font-family: var(--script); font-weight: 400; font-size: clamp(3rem, 2rem + 3.2vw, 4.8rem); line-height: 1.05; margin: .1em 0 .2em; }
   .frames__head p { margin: 0 auto; max-width: 40ch; color: var(--sc-ink-soft); }
   .ovals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(2rem, 6vw, 5rem); width: min(1120px, 100%); margin: clamp(5rem, 12vh, 7rem) auto 0; align-items: start; }
   .oval { margin: 0; }
   .oval__f { width: 100%; aspect-ratio: 4 / 5.2; }
   .oval__f img { position: absolute; inset: calc(var(--band, 24px) * .98); width: calc(100% - var(--band, 24px) * 1.96); height: calc(100% - var(--band, 24px) * 1.96); object-fit: cover; border-radius: 50%; }
-  .oval figcaption { font-family: var(--script); font-size: 2rem; margin-top: clamp(2.6rem, 6vw, 3.6rem); color: var(--sc-ink-soft); }
+  .oval figcaption { font-family: var(--script); font-size: 2rem; margin-top: clamp(2.6rem, 6vw, 3.6rem); color: var(--silver-dim); }
   .oval:nth-child(2) { margin-top: clamp(3rem, 10vw, 8rem); --dy: 160px; }
   .oval:nth-child(1), .oval:nth-child(3) { --dy: 60px; }
   @media (max-width: 760px) { .ovals { grid-template-columns: minmax(0, 1fr); max-width: 300px; gap: 4.5rem; } .oval:nth-child(2) { margin-top: 0; } }
@@ -379,12 +429,12 @@
       <picture aria-hidden="true"><source media="(max-width: 760px)" srcset="assets/venue-s.webp"><img class="bell__scene" src="assets/venue.webp" width="1800" height="1199" alt=""></picture>
       <div class="bell__shade" aria-hidden="true"></div>
       <div class="bell">
-        <div class="bell__plate" data-silver="plaque" data-look="5" aria-hidden="true"></div>
+        <div class="bell__plate" data-silver="plaque" data-look="4" aria-hidden="true"></div>
         <div class="bell__face">
           <span class="bell__slot" aria-hidden="true"></span>
           <p class="bell__names caps engraved" aria-hidden="true">Neleeam &amp; Caleb</p>
           <p class="bell__ring engraved" aria-hidden="true"><span lang="en">Ring</span><span lang="en">below</span><span lang="es">Toca</span><span lang="es">el timbre</span></p>
-          <button class="bell__btn" type="button" data-bell><svg class="bell__rose" viewBox="-50 -50 100 100" aria-hidden="true"><defs><radialGradient id="bp-dome" cx="38%" cy="30%" r="75%"><stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#dfe3e6"/><stop offset=".75" stop-color="#8d9398"/><stop offset="1" stop-color="#53595e"/></radialGradient><radialGradient id="bp-bead" cx="35%" cy="30%" r="70%"><stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#bcc1c5"/><stop offset="1" stop-color="#5b6166"/></radialGradient><linearGradient id="bp-pet" x1="0" y1="-37" x2="0" y2="-26" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f7f8f9"/><stop offset="1" stop-color="#8a9095"/></linearGradient></defs><circle r="48.5" fill="#4e5459"/><circle r="47.5" fill="url(#bp-dome)"/><g fill="url(#bp-bead)" stroke="#4e5459" stroke-width=".5"><circle cx="43" cy="0" r="2.55"/><circle cx="41.92" cy="9.57" r="2.55"/><circle cx="38.74" cy="18.66" r="2.55"/><circle cx="33.62" cy="26.81" r="2.55"/><circle cx="26.81" cy="33.62" r="2.55"/><circle cx="18.66" cy="38.74" r="2.55"/><circle cx="9.57" cy="41.92" r="2.55"/><circle cx="0" cy="43" r="2.55"/><circle cx="-9.57" cy="41.92" r="2.55"/><circle cx="-18.66" cy="38.74" r="2.55"/><circle cx="-26.81" cy="33.62" r="2.55"/><circle cx="-33.62" cy="26.81" r="2.55"/><circle cx="-38.74" cy="18.66" r="2.55"/><circle cx="-41.92" cy="9.57" r="2.55"/><circle cx="-43" cy="0" r="2.55"/><circle cx="-41.92" cy="-9.57" r="2.55"/><circle cx="-38.74" cy="-18.66" r="2.55"/><circle cx="-33.62" cy="-26.81" r="2.55"/><circle cx="-26.81" cy="-33.62" r="2.55"/><circle cx="-18.66" cy="-38.74" r="2.55"/><circle cx="-9.57" cy="-41.92" r="2.55"/><circle cx="-0" cy="-43" r="2.55"/><circle cx="9.57" cy="-41.92" r="2.55"/><circle cx="18.66" cy="-38.74" r="2.55"/><circle cx="26.81" cy="-33.62" r="2.55"/><circle cx="33.62" cy="-26.81" r="2.55"/><circle cx="38.74" cy="-18.66" r="2.55"/><circle cx="41.92" cy="-9.57" r="2.55"/></g><circle r="39" fill="none" stroke="#4e5459" stroke-width="1"/><circle r="38" fill="url(#bp-dome)" transform="rotate(180)"/><g fill="url(#bp-pet)" stroke="#5d6368" stroke-width=".6"><path transform="rotate(0)" d="M0 -26.5C3.6 -29 4.6 -33.5 0 -37C-4.6 -33.5 -3.6 -29 0 -26.5Z"/><path transform="rotate(22.5)" d="M0 -26.5C3.6 -29 4.6 -33.5 0 -37C-4.6 -33.5 -3.6 -29 0 -26.5Z"/><path transform="rotate(45)" d="M0 -26.5C3.6 -29 4.6 -33.5 0 -37C-4.6 -33.5 -3.6 -29 0 -26.5Z"/><path transform="rotate(67.5)" d="M0 -26.5C3.6 -29 4.6 -33.5 0 -37C-4.6 -33.5 -3.6 -29 0 -26.5Z"/><path transform="rotate(90)" d="M0 -26.5C3.6 -29 4.6 -33.5 0 -37C-4.6 -33.5 -3.6 -29 0 -26.5Z"/><path transform="rotate(112.5)" d="M0 -26.5C3.6 -29 4.6 -33.5 0 -37C-4.6 -33.5 -3.6 -29 0 -26.5Z"/><path transform="rotate(135)" d="M0 -26.5C3.6 -29 4.6 -33.5 0 -37C-4.6 -33.5 -3.6 -29 0 -26.5Z"/><path transform="rotate(157.5)" d="M0 -26.5C3.6 -29 4.6 -33.5 0 -37C-4.6 -33.5 -3.6 -29 0 -26.5Z"/><path transform="rotate(180)" d="M0 -26.5C3.6 -29 4.6 -33.5 0 -37C-4.6 -33.5 -3.6 -29 0 -26.5Z"/><path transform="rotate(202.5)" d="M0 -26.5C3.6 -29 4.6 -33.5 0 -37C-4.6 -33.5 -3.6 -29 0 -26.5Z"/><path transform="rotate(225)" d="M0 -26.5C3.6 -29 4.6 -33.5 0 -37C-4.6 -33.5 -3.6 -29 0 -26.5Z"/><path transform="rotate(247.5)" d="M0 -26.5C3.6 -29 4.6 -33.5 0 -37C-4.6 -33.5 -3.6 -29 0 -26.5Z"/><path transform="rotate(270)" d="M0 -26.5C3.6 -29 4.6 -33.5 0 -37C-4.6 -33.5 -3.6 -29 0 -26.5Z"/><path transform="rotate(292.5)" d="M0 -26.5C3.6 -29 4.6 -33.5 0 -37C-4.6 -33.5 -3.6 -29 0 -26.5Z"/><path transform="rotate(315)" d="M0 -26.5C3.6 -29 4.6 -33.5 0 -37C-4.6 -33.5 -3.6 -29 0 -26.5Z"/><path transform="rotate(337.5)" d="M0 -26.5C3.6 -29 4.6 -33.5 0 -37C-4.6 -33.5 -3.6 -29 0 -26.5Z"/></g><circle r="26" fill="none" stroke="#f4f6f7" stroke-width="1.2"/><circle r="25" fill="none" stroke="#5d6368" stroke-width="1"/></svg><span></span><b class="vh"><span lang="en">Ring the bell to see your reminder</span><span lang="es">Toca el timbre para ver tu recordatorio</span></b></button>
+          <button class="bell__btn" type="button" data-bell><span></span><b class="vh"><span lang="en">Ring the bell to see your reminder</span><span lang="es">Toca el timbre para ver tu recordatorio</span></b></button>
         </div>
       </div>
       <p class="bell__hint caps" aria-hidden="true"><span lang="en">ring for your reminder, or scroll</span><span lang="es">toca el timbre para tu recordatorio, o desliza</span></p>
@@ -426,7 +476,7 @@
   </section>
 
   <!-- 4 · The countdown and the day -->
-  <section id="day" class="velvet day" data-sc-drift="#0e1912">
+  <section id="day" class="paperbg day" data-sc-drift="#14110c">
     <div class="day__head">
       <p class="caps"><span lang="en">Save the day</span><span lang="es">Reserva el día</span></p>
       <h2><span lang="en">Until we say I do</span><span lang="es">Hasta el “sí, acepto”</span></h2>
@@ -439,8 +489,14 @@
         <div class="count__u"><span class="count__n" data-cd="s">--</span><span class="count__l caps"><span lang="en">seconds</span><span lang="es">segundos</span></span></div>
       </div>
     </div>
-    <div class="cards">
-      <article class="card rise" data-silver="lace" data-v>
+    <div class="table" aria-label="The day / El día">
+      <figure class="pc pc--strip" style="--x:2%;--y:3%;--w:14%;--r:-6deg;--fx:-60vw;--fy:10vh;--spin:-24deg;--lag:0">
+        <img src="assets/kiss-forest.webp" width="1400" height="1960" alt="" loading="lazy">
+        <img src="assets/dance.webp" width="1400" height="1960" alt="" loading="lazy">
+        <img src="assets/hands-warm.webp" width="1400" height="1960" alt="" loading="lazy">
+        <figcaption>03 · 12 · 27</figcaption>
+      </figure>
+      <article class="pc pc--card card" data-silver="lace" style="--x:19%;--y:0%;--w:35%;--r:-2.5deg;--fx:-30vw;--fy:-30vh;--spin:-14deg;--lag:.02">
         <div class="card__in">
           <p class="caps"><span lang="en">When</span><span lang="es">Cuándo</span></p>
           <h3><span lang="en">Friday</span><span lang="es">Viernes</span></h3>
@@ -448,7 +504,24 @@
           <p><span lang="en">Three in the afternoon</span><span lang="es">A las tres de la tarde</span></p>
         </div>
       </article>
-      <article class="card rise" data-silver="lace" data-v>
+      <div class="pc pc--seal" aria-hidden="true" style="--x:46%;--y:27%;--w:9.5%;--r:12deg;--fx:0px;--fy:-50vh;--spin:140deg;--lag:.09">
+        <svg viewBox="-60 -60 120 120"><defs>
+          <radialGradient id="wax" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#a8323f"/><stop offset=".45" stop-color="#7a1c29"/><stop offset="1" stop-color="#3f0b13"/></radialGradient>
+          <radialGradient id="wax2" cx="60%" cy="66%" r="70%"><stop offset="0" stop-color="#5a121c"/><stop offset=".8" stop-color="#83222f"/><stop offset="1" stop-color="#b44452"/></radialGradient>
+          <filter id="waxlit" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur in="SourceAlpha" stdDeviation="1.6" result="b"/><feSpecularLighting in="b" surfaceScale="3" specularConstant=".9" specularExponent="18" lighting-color="#ffd9dc" result="s"><feDistantLight azimuth="235" elevation="45"/></feSpecularLighting><feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/><feComposite in="SourceGraphic" in2="s2" operator="arithmetic" k2="1" k3=".55"/></filter>
+        </defs>
+          <path fill="url(#wax)" filter="url(#waxlit)" d="M0-56C10-57 16-50 25-50S43-43 45-33 55-17 54-6 58 13 51 22 46 41 35 47 15 57 3 55-14 58-24 52-43 47-48 36-57 17-55 5-59-12-52-23-46-43-34-48-16-55 0-56Z"/>
+          <circle r="38" fill="url(#wax2)"/>
+          <circle r="38" fill="none" stroke="#c9505e" stroke-opacity=".55" stroke-width="1.2"/>
+          <circle r="33" fill="none" stroke="#3f0b13" stroke-opacity=".6" stroke-width="1"/>
+          <text y="9" text-anchor="middle" font-family="Pinyon Script, Snell Roundhand, cursive" font-size="31" fill="#3a0911" stroke="#d76a77" stroke-width="1.1" paint-order="stroke">N&amp;C</text>
+        </svg>
+      </div>
+      <figure class="pc pc--snap" style="--x:60%;--y:1%;--w:20%;--r:5deg;--fx:40vw;--fy:-20vh;--spin:20deg;--lag:.04">
+        <img src="assets/venue-s.webp" width="742" height="1199" alt="The stone chapel at dusk, its windows glowing." loading="lazy">
+        <figcaption>Prairie Chapel</figcaption>
+      </figure>
+      <article class="pc pc--card card" data-silver="lace" style="--x:57%;--y:28%;--w:35%;--r:2deg;--fx:45vw;--fy:5vh;--spin:12deg;--lag:.06">
         <div class="card__in">
           <p class="caps"><span lang="en">Where</span><span lang="es">Dónde</span></p>
           <h3>Prairie Chapel</h3>
@@ -456,7 +529,7 @@
           <a class="btn btn--ink" href="https://www.google.com/maps/search/?api=1&query=2011%20Prairie%20Chapel%20Rd" target="_blank" rel="noopener"><span lang="en">Open in Maps</span><span lang="es">Abrir en Mapas</span></a>
         </div>
       </article>
-      <article class="card rise" data-silver="lace" data-v>
+      <article class="pc pc--card card" data-silver="lace" style="--x:6%;--y:47%;--w:35%;--r:3deg;--fx:-50vw;--fy:15vh;--spin:16deg;--lag:.02">
         <div class="card__in">
           <p class="caps"><span lang="en">Dress</span><span lang="es">Vestimenta</span></p>
           <h3><span lang="en">Black tie</span><span lang="es">Etiqueta</span></h3>
@@ -464,7 +537,7 @@
           <a class="btn btn--ink" href="#attire"><span lang="en">See the tones</span><span lang="es">Ver los tonos</span></a>
         </div>
       </article>
-      <article class="card rise" data-silver="lace" data-v>
+      <article class="pc pc--card card" data-silver="lace" style="--x:44%;--y:60%;--w:35%;--r:-2.5deg;--fx:20vw;--fy:40vh;--spin:-12deg;--lag:.06">
         <div class="card__in">
           <p class="caps"><span lang="en">Traveling in?</span><span lang="es">¿Vienen de fuera?</span></p>
           <h3><span lang="en">Places to stay</span><span lang="es">Hospedaje</span></h3>
@@ -472,6 +545,12 @@
           <a class="btn btn--ink" href="stay.html"><span lang="en">See places to stay</span><span lang="es">Ver opciones</span></a>
         </div>
       </article>
+      <a class="pc pc--tag" href="#still" style="--x:83%;--y:62%;--w:14%;--r:8deg;--fx:40vw;--fy:30vh;--spin:30deg;--lag:.12">
+        <span class="tag__in">
+          <span class="tag__q"><span lang="en">Still coming?</span><span lang="es">¿Aún vienes?</span></span>
+          <span class="tag__a"><span lang="en">Tell us here</span><span lang="es">Avísanos aquí</span></span>
+        </span>
+      </a>
     </div>
   </section>
 
@@ -482,7 +561,7 @@
       <h2 id="still-title"><span lang="en">Will we still see you there?</span><span lang="es">¿Todavía nos vemos allí?</span></h2>
       <p><span lang="en">You said yes, and we’re so glad. Tell us you’re still coming, or let us know if your plans changed. Truly, it’s OK.</span><span lang="es">Nos dijiste que sí y nos alegra muchísimo. Confírmanos que aún vienes, o avísanos si cambiaron tus planes. De verdad, está bien.</span></p>
     </div>
-    <form class="still__card rise" data-v data-still data-endpoint="" novalidate>
+    <form class="still__card rise" data-v data-still data-endpoint="https://script.google.com/macros/s/AKfycbwaBAtzrmKjX04IommavlFhCDIBAyMonQGyAaKhcGUSjd-i_c6otRPABnFCivPfxgAqZA/exec" novalidate>
       <div class="card__in">
         <div class="still__ask">
           <label class="still__label" for="still-name"><span lang="en">Your name, as on your invitation</span><span lang="es">Tu nombre, como aparece en tu invitación</span></label>
@@ -512,22 +591,22 @@
   </section>
 
   <!-- 5 · Frames of us, in oval silver -->
-  <section class="paperbg frames" aria-labelledby="frames-title" data-sc-drift="#14110c">
+  <section class="wall frames" aria-labelledby="frames-title" data-sc-drift="#191a17">
     <div class="frames__head">
       <p class="caps"><span lang="en">Our engagement</span><span lang="es">Nuestro compromiso</span></p>
       <h2 id="frames-title"><span lang="en">Hand in hand</span><span lang="es">De la mano</span></h2>
     </div>
     <div class="ovals">
       <figure class="oval drift" data-v>
-        <div class="oval__f" data-silver="oval"><img src="assets/ring-bw.webp" width="1400" height="1960" alt="Neleeam smiles down at her engagement ring while Caleb holds her hand." loading="lazy"></div>
+        <div class="oval__f" data-silver="oval" data-tone="flat #252622"><img src="assets/ring-bw.webp" width="1400" height="1960" alt="Neleeam smiles down at her engagement ring while Caleb holds her hand." loading="lazy"></div>
         <figcaption><span lang="en">the ring</span><span lang="es">el anillo</span></figcaption>
       </figure>
       <figure class="oval drift" data-v>
-        <div class="oval__f" data-silver="oval"><img src="assets/kiss-forest.webp" width="1400" height="1960" alt="Caleb lifts Neleeam in an embrace among pine trees and pink flowers." loading="lazy"></div>
+        <div class="oval__f" data-silver="oval" data-tone="flat #252622"><img src="assets/kiss-forest.webp" width="1400" height="1960" alt="Caleb lifts Neleeam in an embrace among pine trees and pink flowers." loading="lazy"></div>
         <figcaption><span lang="en">always</span><span lang="es">siempre</span></figcaption>
       </figure>
       <figure class="oval drift" data-v>
-        <div class="oval__f" data-silver="oval"><img src="assets/hands-warm.webp" width="1400" height="1960" alt="Caleb kisses Neleeam’s hand, her ring catching the light." loading="lazy"></div>
+        <div class="oval__f" data-silver="oval" data-tone="flat #252622"><img src="assets/hands-warm.webp" width="1400" height="1960" alt="Caleb kisses Neleeam’s hand, her ring catching the light." loading="lazy"></div>
         <figcaption><span lang="en">yes</span><span lang="es">sí</span></figcaption>
       </figure>
     </div>
